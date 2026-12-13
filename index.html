@@ -130,11 +130,11 @@
           </div>
         </div>
 
-        <!-- Zoek op Kartnummer -->
+        <!-- Zoek op Kartnummer of Range -->
         <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Zoek kart #</span>
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kart # of range</span>
           <div class="relative">
-            <input id="kartSearchInput" type="text" inputmode="numeric" placeholder="Bijv. 106..." oninput="renderLeaderboard()"
+            <input id="kartSearchInput" type="text" placeholder="Bijv. 0 tm 35 of 106" oninput="renderLeaderboard()"
               class="w-full bg-track-950 border border-slate-700 rounded-xl pl-9 pr-3 py-1.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
             <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -360,6 +360,27 @@
       const rem = (sec % 60).toFixed(2).replace('.', ',');
       const paddedRem = parseFloat(sec % 60) < 10 ? `0${rem}` : rem;
       return mins > 0 ? `${mins}:${paddedRem}` : `${paddedRem}s`;
+    }
+
+    function matchesKartFilter(kartNumStr, rawFilter) {
+      const query = String(rawFilter || '').trim().toLowerCase();
+      if (!query) return true;
+
+      const kartNum = parseInt(kartNumStr, 10);
+      const rangeMatch = query.match(/^(\d+)\s*(?:t\/?m|-|tot)\s*(\d+)$/i);
+      if (rangeMatch && !isNaN(kartNum)) {
+        const start = parseInt(rangeMatch[1], 10);
+        const end = parseInt(rangeMatch[2], 10);
+        const minVal = Math.min(start, end);
+        const maxVal = Math.max(start, end);
+        return kartNum >= minVal && kartNum <= maxVal;
+      }
+
+      if (/^\d+$/.test(query) && !isNaN(kartNum)) {
+        return kartNum === parseInt(query, 10) || String(kartNumStr).includes(query);
+      }
+
+      return String(kartNumStr).toLowerCase().includes(query);
     }
 
     function isTimeWithinBounds(sec) {
@@ -751,7 +772,7 @@
       });
 
       if (searchQuery) {
-        karts = karts.filter(k => k.kartNummer.includes(searchQuery));
+        karts = karts.filter(k => matchesKartFilter(k.kartNummer, searchQuery));
       }
 
       karts.sort((a, b) => {
@@ -778,8 +799,8 @@
           'empty',
           'Geen karts gevonden binnen deze selectie',
           rangeText
-            ? `Geen enkele kart reed op deze selectie ${rangeText}. Pas je tijdgrenzen of dag aan.`
-            : 'Geen resultaten voor deze dag.'
+            ? `Geen enkele kart valt binnen ${rangeText}${searchQuery ? ` en kartfilter "${searchQuery}"` : ''}. Pas je filters of dag aan.`
+            : 'Geen resultaten voor deze selectie.'
         );
         document.getElementById('stateActions').classList.add('hidden');
         return;
