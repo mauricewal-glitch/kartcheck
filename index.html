@@ -118,7 +118,7 @@
         <div class="sm:col-span-8 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Max tijd (ondergrens langzaam)</span>
-            <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()"
+            <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()" onchange="handleCustomMaxTime()"
               class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
           </div>
           <div class="grid grid-cols-5 gap-1.5" id="thresholdButtons">
@@ -130,13 +130,23 @@
           </div>
         </div>
 
-        <!-- Zoek op Kartnummer -->
-        <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Zoek kart #</span>
+        <!-- Kartnummer / Range: 2 aparte velden + snelle tekst/range -->
+        <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+          <div class="flex items-center justify-between gap-1.5">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kart range</span>
+            <div class="flex items-center gap-1">
+              <input id="kartMinInput" type="number" min="0" max="999" placeholder="Van" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
+                class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+              <span class="text-xs text-slate-500 font-bold">-</span>
+              <input id="kartMaxInput" type="number" min="0" max="999" placeholder="Tot" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
+                class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            </div>
+          </div>
           <div class="relative">
-            <input id="kartSearchInput" type="text" inputmode="numeric" placeholder="Bijv. 106..." oninput="renderLeaderboard()"
-              class="w-full bg-track-950 border border-slate-700 rounded-xl pl-9 pr-3 py-1.5 text-sm font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
-            <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <input id="kartSearchInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+              placeholder="Of bijv. 0 tm 35 / 106" oninput="handleSearchInputChange()" onchange="handleSearchInputChange()"
+              class="w-full bg-track-950 border border-slate-700 rounded-xl pl-8 pr-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
+            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
             </svg>
           </div>
@@ -147,7 +157,7 @@
       <div class="bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Min tijd (bovengrens te snel / kinderkarts)</span>
-          <input id="minTimeInput" type="text" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()"
+          <input id="minTimeInput" type="text" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
             class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
         </div>
         <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons">
@@ -366,6 +376,89 @@
       if (appState.thresholdSec < 900 && sec >= appState.thresholdSec) return false;
       if (appState.minThresholdSec > 0 && sec < appState.minThresholdSec) return false;
       return true;
+    }
+
+    function handleRangeInputsChange() {
+      const minVal = document.getElementById('kartMinInput').value.trim();
+      const maxVal = document.getElementById('kartMaxInput').value.trim();
+      const searchEl = document.getElementById('kartSearchInput');
+
+      if (minVal || maxVal) {
+        if (minVal && maxVal) {
+          searchEl.value = `${minVal} tm ${maxVal}`;
+        } else if (minVal) {
+          searchEl.value = `${minVal} tm`;
+        } else {
+          searchEl.value = `0 tm ${maxVal}`;
+        }
+      } else if (/^\d+\s*(?:t\.?\/?m\.?|tot|-)\s*\d*$/i.test(searchEl.value.trim())) {
+        searchEl.value = '';
+      }
+
+      renderLeaderboard();
+    }
+
+    function handleSearchInputChange() {
+      const raw = document.getElementById('kartSearchInput').value.trim();
+      const minEl = document.getElementById('kartMinInput');
+      const maxEl = document.getElementById('kartMaxInput');
+
+      const fullRange = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)$/i);
+      const partialRange = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
+
+      if (fullRange) {
+        minEl.value = fullRange[1];
+        maxEl.value = fullRange[2];
+      } else if (partialRange) {
+        minEl.value = partialRange[1];
+        maxEl.value = '';
+      } else if (!raw) {
+        minEl.value = '';
+        maxEl.value = '';
+      }
+
+      renderLeaderboard();
+    }
+
+    function matchesKartFilter(kartNumStr) {
+      const numMatch = String(kartNumStr || '').match(/\d+/);
+      if (!numMatch) return false;
+      const kartNum = parseInt(numMatch[0], 10);
+
+      const minRaw = document.getElementById('kartMinInput').value.trim();
+      const maxRaw = document.getElementById('kartMaxInput').value.trim();
+      const hasMin = minRaw !== '' && !isNaN(parseInt(minRaw, 10));
+      const hasMax = maxRaw !== '' && !isNaN(parseInt(maxRaw, 10));
+
+      if (hasMin || hasMax) {
+        const minNum = hasMin ? parseInt(minRaw, 10) : -Infinity;
+        const maxNum = hasMax ? parseInt(maxRaw, 10) : Infinity;
+        const low = Math.min(minNum, maxNum);
+        const high = Math.max(minNum, maxNum);
+        return kartNum >= low && kartNum <= high;
+      }
+
+      const query = String(document.getElementById('kartSearchInput').value || '').trim().toLowerCase();
+      if (!query) return true;
+
+      const rangeMatch = query.match(/(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)/i);
+      if (rangeMatch) {
+        const start = parseInt(rangeMatch[1], 10);
+        const end = parseInt(rangeMatch[2], 10);
+        return kartNum >= Math.min(start, end) && kartNum <= Math.max(start, end);
+      }
+
+      const partialMatch = query.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
+      if (partialMatch) {
+        return kartNum >= parseInt(partialMatch[1], 10);
+      }
+
+      const singleMatch = query.match(/^#?\s*(\d+)$/);
+      if (singleMatch) {
+        return kartNum === parseInt(singleMatch[1], 10);
+      }
+
+      return String(kartNumStr || '').toLowerCase().includes(query);
     }
 
     function parseVanDerEndeText(rawText) {
@@ -694,6 +787,9 @@
       const statsBar = document.getElementById('statsBar');
       const summaryText = document.getElementById('summaryText');
       const searchQuery = document.getElementById('kartSearchInput').value.trim();
+      const minRangeVal = document.getElementById('kartMinInput').value.trim();
+      const maxRangeVal = document.getElementById('kartMaxInput').value.trim();
+      const hasKartFilter = Boolean(searchQuery || minRangeVal || maxRangeVal);
       const sortMode = document.getElementById('sortSelect').value;
 
       if (appState.entries.length === 0) return;
@@ -750,8 +846,8 @@
         };
       });
 
-      if (searchQuery) {
-        karts = karts.filter(k => k.kartNummer.includes(searchQuery));
+      if (hasKartFilter) {
+        karts = karts.filter(k => matchesKartFilter(k.kartNummer));
       }
 
       karts.sort((a, b) => {
@@ -778,8 +874,8 @@
           'empty',
           'Geen karts gevonden binnen deze selectie',
           rangeText
-            ? `Geen enkele kart reed op deze selectie ${rangeText}. Pas je tijdgrenzen of dag aan.`
-            : 'Geen resultaten voor deze dag.'
+            ? `Geen enkele kart reed op deze selectie ${rangeText}. Pas je tijdgrenzen, kartrange of dag aan.`
+            : 'Geen resultaten voor deze selectie.'
         );
         document.getElementById('stateActions').classList.add('hidden');
         return;
