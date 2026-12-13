@@ -9,29 +9,22 @@ const fs = require('fs');
 
   const out = [];
   const seenBlocks = new Set();
-  let currentMonthOffset = 0;
 
-  // Loop van gisteren (i=1) t/m 14 dagen terug (zonder vandaag)
-  for (let i = 1; i <= 14; i++) {
+  async function selectCalendarDay(targetDate) {
     const now = new Date();
-    const d = new Date();
-    d.setDate(now.getDate() - i);
+    const dag = String(targetDate.getDate());
+    const neededMonthOffset =
+      (now.getFullYear() - targetDate.getFullYear()) * 12 +
+      (now.getMonth() - targetDate.getMonth());
 
-    const dag = String(d.getDate());
-    const datumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
-    const neededMonthOffset = (now.getFullYear() - d.getFullYear()) * 12 + (now.getMonth() - d.getMonth());
-
-    const backBtn = page.locator('text=Ga terug').first();
-    if (await backBtn.isVisible().catch(() => false)) {
-      await backBtn.click();
-      await page.waitForTimeout(1500);
-    }
+    // Na een reset staat de kalender weer op de maand van vandaag
+    let currentMonthOffset = 0;
 
     while (currentMonthOffset < neededMonthOffset) {
       const prevBtn = page.locator('.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"]').first();
       if (await prevBtn.isVisible().catch(() => false)) {
         await prevBtn.click();
-        await page.waitForTimeout(1200);
+        await page.waitForTimeout(1000);
         currentMonthOffset++;
       } else {
         break;
@@ -42,12 +35,31 @@ const fs = require('fs');
       .filter({ hasText: new RegExp(`^${dag}$`) }).first();
 
     if (!(await dayCell.isVisible().catch(() => false))) {
-      console.warn(`Dag ${datumStr} niet zichtbaar in kalender.`);
-      continue;
+      return false;
     }
 
     await dayCell.click({ force: true });
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(2000);
+    return true;
+  }
+
+  // Loop van gisteren (i=1) t/m 14 dagen terug (zonder vandaag)
+  for (let i = 1; i <= 14; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() - i);
+    const datumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+    const terugStart = page.locator('text=Ga terug').first();
+    if (await terugStart.isVisible().catch(() => false)) {
+      await terugStart.click();
+      await page.waitForTimeout(1500);
+    }
+
+    const dayOpened = await selectCalendarDay(d);
+    if (!dayOpened) {
+      console.warn(`Dag ${datumStr} niet zichtbaar in kalender.`);
+      continue;
+    }
 
     const rawLabels = await page.evaluate(() => {
       return [...document.querySelectorAll('a,button,tr,div,span')]
@@ -62,19 +74,22 @@ const fs = require('fs');
       const heatNumMatch = label.match(/Heat\s*(\d+)/i);
       const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
+      // Zorg dat we op de juiste dag staan voordat we deze heat aanklikken
+      await selectCalendarDay(d);
+
       const matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
       let clicked = false;
 
-      for (let attempt = 0; attempt < 4 && !clicked; attempt++) {
+      for (let attempt = 0; attempt < 5 && !clicked; attempt++) {
         const count = await matchingEls.count();
         for (let idx = count - 1; idx >= 0; idx--) {
           const el = matchingEls.nth(idx);
-          if (await el.isVisible().catch(() => false)) {
-            await el.scrollIntoViewIfNeeded().catch(() => {});
-            await el.click({ force: true });
+          try {
+            await el.scrollIntoViewIfNeeded({ timeout: 1000 });
+            await el.click({ force: true, timeout: 1500 });
             clicked = true;
             break;
-          }
+          } catch (_) {}
         }
         if (!clicked) {
           await page.waitForTimeout(500);
@@ -86,7 +101,7 @@ const fs = require('fs');
         continue;
       }
 
-      await page.waitForTimeout(2200);
+      await page.waitForTimeout(2000);
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText;
@@ -107,7 +122,7 @@ const fs = require('fs');
       const terug = page.locator('text=Ga terug').first();
       if (await terug.isVisible().catch(() => false)) {
         await terug.click();
-        await page.waitForTimeout(1600);
+        await page.waitForTimeout(1500);
       }
     }
   }
