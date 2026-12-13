@@ -83,7 +83,7 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
           </svg>
         </button>
-        <button onclick="openModal('settingsModal')" title="GitHub Instellingen" class="p-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700/70 transition active:scale-95">
+        <button onclick="openModal('settingsModal')" title="Instellingen &amp; Voorsteltijden" class="p-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700/70 transition active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -121,13 +121,7 @@
             <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()" onchange="handleCustomMaxTime()"
               class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
           </div>
-          <div class="grid grid-cols-5 gap-1.5" id="thresholdButtons">
-            <button onclick="setThreshold(70.00)" data-sec="70" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">&lt; 1:10,00</button>
-            <button onclick="setThreshold(68.00)" data-sec="68" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:08,00</button>
-            <button onclick="setThreshold(65.00)" data-sec="65" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:05,00</button>
-            <button onclick="setThreshold(60.00)" data-sec="60" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:00,00</button>
-            <button onclick="setThreshold(999)" data-sec="999" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Alles</button>
-          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="thresholdButtons"></div>
         </div>
 
         <!-- Kartnummer / Range: 2 aparte velden + snelle tekst/range -->
@@ -160,12 +154,7 @@
           <input id="minTimeInput" type="text" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
             class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
         </div>
-        <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons">
-          <button onclick="setMinThreshold(0)" data-minsec="0" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">Geen</button>
-          <button onclick="setMinThreshold(60.00)" data-minsec="60" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:00,00</button>
-          <button onclick="setMinThreshold(63.00)" data-minsec="63" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:03,00</button>
-          <button onclick="setMinThreshold(64.00)" data-minsec="64" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:04,00</button>
-        </div>
+        <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons"></div>
       </div>
     </section>
 
@@ -215,17 +204,49 @@
     </div>
   </div>
 
-  <!-- Modal: Instellingen & GitHub Koppeling -->
+  <!-- Modal: Instellingen, Voorsteltijden & GitHub Koppeling -->
   <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-white">GitHub Koppeling</h3>
+        <h3 class="font-bold text-lg text-white">Instellingen &amp; Voorsteltijden</h3>
         <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-track-800">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
         </button>
       </div>
 
       <div class="space-y-3">
+        <!-- 3 voorsteltijden Max tijd -->
+        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">3 Voorsteltijden Max tijd</span>
+            <span class="text-[11px] text-slate-400 font-mono">Bijv. 1:08,00 of 65</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="presetMax1Input" type="text" placeholder="1:08,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            <input id="presetMax2Input" type="text" placeholder="1:05,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            <input id="presetMax3Input" type="text" placeholder="1:00,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+          </div>
+        </div>
+
+        <!-- 3 voorsteltijden Min tijd -->
+        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold uppercase tracking-wider text-slate-300">3 Voorsteltijden Min tijd</span>
+            <span class="text-[11px] text-slate-400 font-mono">Bijv. 1:03,00 of 60</span>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <input id="presetMin1Input" type="text" placeholder="1:00,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            <input id="presetMin2Input" type="text" placeholder="1:03,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            <input id="presetMin3Input" type="text" placeholder="1:04,00"
+              class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+          </div>
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
           <div>
             <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">GitHub Gebruikersnaam</label>
@@ -298,6 +319,10 @@
     const DEFAULT_OWNER = 'mauricewal-glitch';
     const DEFAULT_REPO_NAME = 'kartcheck';
     const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
+    const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
+
+    const DEFAULT_MAX_PRESETS = [68.00, 65.00, 60.00];
+    const DEFAULT_MIN_PRESETS = [60.00, 63.00, 64.00];
 
     function getInitialRepoConfig() {
       const savedOwner = localStorage.getItem('kartcheck_owner');
@@ -313,7 +338,28 @@
       return { owner: DEFAULT_OWNER, repoName: DEFAULT_REPO_NAME };
     }
 
+    function getInitialPresets() {
+      try {
+        const raw = localStorage.getItem(PRESETS_STORAGE_KEY);
+        if (!raw) return { maxPresets: [...DEFAULT_MAX_PRESETS], minPresets: [...DEFAULT_MIN_PRESETS] };
+        const parsed = JSON.parse(raw);
+        const maxPresets = Array.isArray(parsed.maxPresets) && parsed.maxPresets.length === 3
+          ? parsed.maxPresets.map(v => parseFloat(v)).filter(v => !isNaN(v) && v > 0)
+          : [];
+        const minPresets = Array.isArray(parsed.minPresets) && parsed.minPresets.length === 3
+          ? parsed.minPresets.map(v => parseFloat(v)).filter(v => !isNaN(v) && v >= 0)
+          : [];
+        return {
+          maxPresets: maxPresets.length === 3 ? maxPresets : [...DEFAULT_MAX_PRESETS],
+          minPresets: minPresets.length === 3 ? minPresets : [...DEFAULT_MIN_PRESETS]
+        };
+      } catch (e) {
+        return { maxPresets: [...DEFAULT_MAX_PRESETS], minPresets: [...DEFAULT_MIN_PRESETS] };
+      }
+    }
+
     const initialConfig = getInitialRepoConfig();
+    const initialPresets = getInitialPresets();
 
     let appState = {
       owner: initialConfig.owner,
@@ -321,8 +367,10 @@
       entries: [],
       availableDates: [],
       selectedDateMode: 'ALL',
-      thresholdSec: 70.00,
+      thresholdSec: initialPresets.maxPresets[0],
       minThresholdSec: 0,
+      maxPresets: initialPresets.maxPresets,
+      minPresets: initialPresets.minPresets,
       expandedKarts: new Set()
     };
 
@@ -371,6 +419,42 @@
       const rem = (sec % 60).toFixed(2).replace('.', ',');
       const paddedRem = parseFloat(sec % 60) < 10 ? `0${rem}` : rem;
       return mins > 0 ? `${mins}:${paddedRem}` : `${paddedRem}s`;
+    }
+
+    function formatPresetShort(sec) {
+      if (sec === null || sec === undefined || isNaN(sec) || !isFinite(sec)) return '-';
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(2).replace('.', ',');
+      const paddedRem = parseFloat(sec % 60) < 10 ? `0${rem}` : rem;
+      return mins > 0 ? `${mins}:${paddedRem}` : paddedRem;
+    }
+
+    function renderPresetButtons() {
+      const maxContainer = document.getElementById('thresholdButtons');
+      if (maxContainer) {
+        maxContainer.innerHTML = [
+          ...appState.maxPresets.map(sec => `
+            <button onclick="setThreshold(${sec})" data-sec="${sec}" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; ${formatPresetShort(sec)}</button>
+          `),
+          `<button onclick="setThreshold(999)" data-sec="999" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Alles</button>`
+        ].join('');
+      }
+
+      const minContainer = document.getElementById('minThresholdButtons');
+      if (minContainer) {
+        minContainer.innerHTML = [
+          `<button onclick="setMinThreshold(0)" data-minsec="0" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Geen</button>`,
+          ...appState.minPresets.map(sec => `
+            <button onclick="setMinThreshold(${sec})" data-minsec="${sec}" class="min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; ${formatPresetShort(sec)}</button>
+          `)
+        ].join('');
+      }
+
+      const customMax = document.getElementById('maxTimeInput')?.value.trim();
+      updateMaxButtonStyles(customMax ? null : appState.thresholdSec);
+
+      const customMin = document.getElementById('minTimeInput')?.value.trim();
+      updateMinButtonStyles(customMin ? null : appState.minThresholdSec);
     }
 
     function isTimeWithinBounds(sec) {
@@ -716,10 +800,12 @@
     function updateMaxButtonStyles(activeSec) {
       document.querySelectorAll('.thresh-btn').forEach(btn => {
         const btnSec = parseFloat(btn.getAttribute('data-sec'));
-        if (activeSec !== null && btnSec === activeSec) {
+        if (activeSec !== null && Math.abs(btnSec - activeSec) < 0.001) {
           btn.className = 'thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
+        } else if (btnSec === 999 && activeSec === 999) {
+          btn.className = 'thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
         } else {
-          btn.className = 'thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
+          btn.className = `thresh-btn py-2 px-1.5 rounded-xl text-[11px] ${btnSec === 999 ? 'font-bold' : 'font-mono font-bold'} transition bg-track-800 text-slate-300 hover:bg-track-700`;
         }
       });
     }
@@ -751,10 +837,10 @@
     function updateMinButtonStyles(activeSec) {
       document.querySelectorAll('.min-thresh-btn').forEach(btn => {
         const btnSec = parseFloat(btn.getAttribute('data-minsec'));
-        if (activeSec !== null && btnSec === activeSec) {
+        if (activeSec !== null && Math.abs(btnSec - activeSec) < 0.001) {
           btn.className = 'min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
         } else {
-          btn.className = 'min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
+          btn.className = `min-thresh-btn py-2 px-1.5 rounded-xl text-[11px] ${btnSec === 0 ? 'font-bold' : 'font-mono font-bold'} transition bg-track-800 text-slate-300 hover:bg-track-700`;
         }
       });
     }
@@ -1061,6 +1147,15 @@
         const repoNameInput = document.getElementById('repoNameInput');
         ownerInput.value = appState.owner;
         repoNameInput.value = appState.repoName;
+
+        document.getElementById('presetMax1Input').value = formatPresetShort(appState.maxPresets[0]);
+        document.getElementById('presetMax2Input').value = formatPresetShort(appState.maxPresets[1]);
+        document.getElementById('presetMax3Input').value = formatPresetShort(appState.maxPresets[2]);
+
+        document.getElementById('presetMin1Input').value = formatPresetShort(appState.minPresets[0]);
+        document.getElementById('presetMin2Input').value = formatPresetShort(appState.minPresets[1]);
+        document.getElementById('presetMin3Input').value = formatPresetShort(appState.minPresets[2]);
+
         const updatePreview = () => {
           document.getElementById('previewApiUrl').textContent =
             `https://api.github.com/repos/${ownerInput.value.trim() || DEFAULT_OWNER}/${repoNameInput.value.trim() || DEFAULT_REPO_NAME}/contents/heats.txt?ref=main`;
@@ -1079,24 +1174,66 @@
     function saveSettings() {
       const ownerVal = document.getElementById('ownerInput').value.trim() || DEFAULT_OWNER;
       const repoVal = document.getElementById('repoNameInput').value.trim() || DEFAULT_REPO_NAME;
+
+      const parsedMax = [
+        parseLapTimeToSeconds(document.getElementById('presetMax1Input').value),
+        parseLapTimeToSeconds(document.getElementById('presetMax2Input').value),
+        parseLapTimeToSeconds(document.getElementById('presetMax3Input').value)
+      ];
+      const parsedMin = [
+        parseLapTimeToSeconds(document.getElementById('presetMin1Input').value),
+        parseLapTimeToSeconds(document.getElementById('presetMin2Input').value),
+        parseLapTimeToSeconds(document.getElementById('presetMin3Input').value)
+      ];
+
+      const newMaxPresets = parsedMax.map((v, i) => (v !== null && v > 0 ? v : DEFAULT_MAX_PRESETS[i]));
+      const newMinPresets = parsedMin.map((v, i) => (v !== null && v >= 0 ? v : DEFAULT_MIN_PRESETS[i]));
+
       appState.owner = ownerVal;
       appState.repoName = repoVal;
+      appState.maxPresets = newMaxPresets;
+      appState.minPresets = newMinPresets;
+
       localStorage.setItem('kartcheck_owner', ownerVal);
       localStorage.setItem('kartcheck_reponame', repoVal);
+      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
+        maxPresets: newMaxPresets,
+        minPresets: newMinPresets
+      }));
+
+      renderPresetButtons();
       closeModal('settingsModal');
+      renderLeaderboard();
       fetchFromGitHub(true);
     }
 
     function resetSettings() {
       appState.owner = DEFAULT_OWNER;
       appState.repoName = DEFAULT_REPO_NAME;
+      appState.maxPresets = [...DEFAULT_MAX_PRESETS];
+      appState.minPresets = [...DEFAULT_MIN_PRESETS];
+
       localStorage.setItem('kartcheck_owner', DEFAULT_OWNER);
       localStorage.setItem('kartcheck_reponame', DEFAULT_REPO_NAME);
+      localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
+        maxPresets: [...DEFAULT_MAX_PRESETS],
+        minPresets: [...DEFAULT_MIN_PRESETS]
+      }));
+
       document.getElementById('ownerInput').value = DEFAULT_OWNER;
       document.getElementById('repoNameInput').value = DEFAULT_REPO_NAME;
+      document.getElementById('presetMax1Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[0]);
+      document.getElementById('presetMax2Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[1]);
+      document.getElementById('presetMax3Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[2]);
+      document.getElementById('presetMin1Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[0]);
+      document.getElementById('presetMin2Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[1]);
+      document.getElementById('presetMin3Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[2]);
       document.getElementById('previewApiUrl').textContent =
         `https://api.github.com/repos/${DEFAULT_OWNER}/${DEFAULT_REPO_NAME}/contents/heats.txt?ref=main`;
-      showToast('Standaard GitHub-koppeling hersteld');
+
+      renderPresetButtons();
+      renderLeaderboard();
+      showToast('Standaard instellingen en voorsteltijden hersteld');
     }
 
     function clearStoredData() {
@@ -1153,7 +1290,9 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      renderPresetButtons();
       restoreFilterState();
+      renderPresetButtons();
       fetchFromGitHub(false);
     });
   </script>
