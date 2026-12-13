@@ -85,4 +85,941 @@
         </button>
         <button onclick="openModal('settingsModal')" title="GitHub Instellingen" class="p-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700/70 transition active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0
+            <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+          </svg>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- Dag-kiezer sectie -->
+    <section class="bg-track-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
+      <div class="flex items-center justify-between mb-2.5">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-racing-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+          </svg>
+          Selecteer Dag
+        </span>
+        <span id="selectedDayBadge" class="text-xs font-medium text-emerald-400">Laden...</span>
+      </div>
+
+      <div id="daySelectorContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
+      </div>
+    </section>
+
+    <!-- Filters & Zoeken -->
+    <section class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+      <!-- Maximale rondetijd knoppen -->
+      <div class="sm:col-span-5 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Maximale rondetijd</span>
+        <div class="grid grid-cols-4 gap-1" id="thresholdButtons">
+          <button onclick="setThreshold(70.00)" data-sec="70" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">&lt; 1:10,00</button>
+          <button onclick="setThreshold(68.00)" data-sec="68" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:08,00</button>
+          <button onclick="setThreshold(65.00)" data-sec="65" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:05,00</button>
+          <button onclick="setThreshold(999)" data-sec="999" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Alles</button>
+        </div>
+      </div>
+
+      <!-- Minimale rondetijd knoppen (kinderkarts wegfilteren) -->
+      <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Minimale tijd (Kinderkarts)</span>
+        <div class="grid grid-cols-3 gap-1" id="minThresholdButtons">
+          <button onclick="setMinThreshold(0)" data-min-sec="0" class="min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">Geen</button>
+          <button onclick="setMinThreshold(63.00)" data-min-sec="63" class="min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:03,00</button>
+          <button onclick="setMinThreshold(64.00)" data-min-sec="64" class="min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:04,00</button>
+        </div>
+      </div>
+
+      <!-- Zoek op Kartnummer -->
+      <div class="sm:col-span-3 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
+        <label for="kartSearchInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Zoek kart #</label>
+        <div class="relative">
+          <input id="kartSearchInput" type="text" inputmode="numeric" placeholder="Bijv. 106..." oninput="renderLeaderboard()"
+            class="w-full bg-track-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
+          <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sorteer-balk & Statistieken -->
+    <div id="statsBar" class="hidden flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
+      <div id="summaryText">0 karts gevonden</div>
+      <div class="flex items-center gap-1.5">
+        <span>Sorteer op:</span>
+        <select id="sortSelect" onchange="renderLeaderboard()" class="bg-track-800 border border-slate-700 text-slate-200 rounded-lg px-2 py-1 text-xs font-semibold focus:outline-none focus:border-racing-red">
+          <option value="best">Snelste tijd</option>
+          <option value="fastCount">Meeste snelle rondes (&lt; limiet)</option>
+          <option value="avgTop3">Gemiddelde top 3</option>
+          <option value="kartNum">Kartnummer (#)</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Laadstatus / Foutmelding / Lege staat -->
+    <div id="stateContainer" class="hidden bg-track-900/90 border border-slate-800 rounded-2xl p-6 text-center space-y-4">
+      <div id="stateIcon" class="w-12 h-12 rounded-2xl bg-track-800 mx-auto flex items-center justify-center text-racing-amber">
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div class="space-y-1">
+        <h2 id="stateTitle" class="font-bold text-base text-white">Gegevens ophalen...</h2>
+        <p id="stateMessage" class="text-sm text-slate-400 max-w-md mx-auto">Even geduld, we halen de nieuwste heats op van GitHub.</p>
+      </div>
+      <div id="stateActions" class="flex flex-wrap items-center justify-center gap-2 pt-2">
+        <button onclick="fetchFromGitHub(true)" class="px-4 py-2.5 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-sm font-bold shadow-lg shadow-racing-red/20 transition">
+          Opnieuw proberen
+        </button>
+        <button onclick="openModal('pasteModal')" class="px-4 py-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700 text-sm font-semibold transition">
+          Plak tekst handmatig
+        </button>
+      </div>
+    </div>
+
+    <!-- Kart Ranglijst -->
+    <section id="leaderboardContainer" class="space-y-2.5 pb-10">
+    </section>
+
+  </main>
+
+  <!-- Toast Bericht -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
+    <div id="toastInner" class="bg-slate-900 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2">
+      <span id="toastText">Melding</span>
+    </div>
+  </div>
+
+  <!-- Modal: Instellingen & GitHub Koppeling -->
+  <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">GitHub Koppeling</h3>
+        <button onclick="closeModal('settingsModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-track-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="space-y-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">GitHub Gebruikersnaam</label>
+            <input id="ownerInput" type="text" placeholder="mauricewal-glitch"
+              class="w-full bg-track-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-racing-red" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Repository Naam</label>
+            <input id="repoNameInput" type="text" placeholder="kartcheck"
+              class="w-full bg-track-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-racing-red" />
+          </div>
+        </div>
+        <p class="text-xs text-slate-400">De app laadt <code class="text-slate-300">heats.txt</code> direct vanaf GitHub.</p>
+
+        <div class="bg-track-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 space-y-1">
+          <div class="font-semibold text-slate-300">Bronbestand:</div>
+          <div id="previewApiUrl" class="font-mono break-all text-[11px] text-emerald-400"></div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-2">
+        <button onclick="resetSettings()" class="px-3.5 py-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-300 text-xs font-semibold transition">
+          Standaard
+        </button>
+        <button onclick="saveSettings()" class="flex-1 py-2.5 px-4 rounded-xl bg-racing-red hover:bg-racing-dark text-white font-bold text-sm shadow-lg shadow-racing-red/20 transition">
+          Opslaan &amp; Verversen
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Handmatig Plakken / Uploaden -->
+  <div id="pasteModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
+      <div class="flex items-center justify-between">
+        <h3 class="font-bold text-lg text-white">Heat-data plakken of uploaden</h3>
+        <button onclick="closeModal('pasteModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-track-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 bg-track-950/70 border border-slate-800 rounded-xl p-3">
+        <span class="text-xs text-slate-300">Kies een <code class="text-emerald-400">.txt</code> bestand van je apparaat:</span>
+        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-track-800 hover:bg-track-700 text-xs font-semibold text-white border border-slate-700 transition">
+          Bestand kiezen
+          <input type="file" accept=".txt,text/plain" onchange="handleFileUpload(event)" class="hidden" />
+        </label>
+      </div>
+
+      <textarea id="manualTextArea" rows="6" placeholder="Plak hier de regels (bijv. 12-12-2026 | 14:30 - Heat 18 ...)"
+        class="w-full bg-track-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-racing-red"></textarea>
+
+      <div class="flex items-center justify-between gap-2">
+        <button onclick="clearStoredData()" class="px-3.5 py-2.5 rounded-xl bg-track-800 hover:bg-red-950/60 text-red-300 border border-red-900/40 text-xs font-semibold transition">
+          Opgeslagen data wissen
+        </button>
+        <div class="flex items-center gap-2">
+          <button onclick="closeModal('pasteModal')" class="px-4 py-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-300 text-sm font-semibold">
+            Annuleren
+          </button>
+          <button onclick="processManualText()" class="px-5 py-2.5 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-sm font-bold shadow-lg shadow-racing-red/20">
+            Analyseren
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // STATE & CONFIGURATIE
+    // =========================================================================
+    const DEFAULT_OWNER = 'mauricewal-glitch';
+    const DEFAULT_REPO_NAME = 'kartcheck';
+
+    function getInitialRepoConfig() {
+      const savedOwner = localStorage.getItem('kartcheck_owner');
+      const savedRepoName = localStorage.getItem('kartcheck_reponame');
+      if (savedOwner && savedRepoName) {
+        return { owner: savedOwner, repoName: savedRepoName };
+      }
+      const legacyRepo = localStorage.getItem('kartcheck_repo');
+      if (legacyRepo && legacyRepo.includes('/')) {
+        const parts = legacyRepo.replace(/^https?:\/\/github\.com\//i, '').split('/');
+        return { owner: parts[0] || DEFAULT_OWNER, repoName: parts[1] || DEFAULT_REPO_NAME };
+      }
+      return { owner: DEFAULT_OWNER, repoName: DEFAULT_REPO_NAME };
+    }
+
+    const initialConfig = getInitialRepoConfig();
+
+    let appState = {
+      owner: initialConfig.owner,
+      repoName: initialConfig.repoName,
+      entries: [],
+      availableDates: [],
+      selectedDateMode: 'ALL',
+      thresholdSec: 70.00,
+      minThresholdSec: 0,
+      expandedKarts: new Set()
+    };
+
+    function getTodayString() {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = now.getFullYear();
+      return `${dd}-${mm}-${yyyy}`;
+    }
+
+    function dateToSortKey(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return 0;
+      return parseInt(`${parts[2]}${parts[1]}${parts[0]}`, 10);
+    }
+
+    function formatDayLabel(dateStr) {
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      const d = new Date(parseInt(parts[2], 10), parseInt(parts[1], 10) - 1, parseInt(parts[0], 10));
+      const days = ['Zo', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za'];
+      const dayName = days[d.getDay()] || '';
+      return `${dayName} ${parts[0]}-${parts[1]}`;
+    }
+
+    function parseLapTimeToSeconds(str) {
+      if (!str) return null;
+      const clean = str.trim().replace(',', '.');
+      if (clean.includes(':')) {
+        const [minPart, secPart] = clean.split(':');
+        const mins = parseInt(minPart, 10);
+        const secs = parseFloat(secPart);
+        if (isNaN(mins) || isNaN(secs)) return null;
+        return mins * 60 + secs;
+      } else {
+        const secs = parseFloat(clean);
+        return isNaN(secs) ? null : secs;
+      }
+    }
+
+    function formatSecondsToLapTime(sec) {
+      if (sec === null || sec === undefined || isNaN(sec) || !isFinite(sec)) return '-';
+      const mins = Math.floor(sec / 60);
+      const rem = (sec % 60).toFixed(2).replace('.', ',');
+      const paddedRem = parseFloat(sec % 60) < 10 ? `0${rem}` : rem;
+      return mins > 0 ? `${mins}:${paddedRem}` : `${paddedRem}s`;
+    }
+
+    // =========================================================================
+    // PARSER VOOR VAN DER ENDE HEAT-UITSLAGEN
+    // =========================================================================
+    function parseVanDerEndeText(rawText) {
+      if (!rawText || typeof rawText !== 'string') return [];
+      const lines = rawText.split(/\r?\n/);
+      const entries = [];
+      const seenRunKeys = new Set();
+
+      let currentDate = getTodayString();
+      let currentTime = '';
+      let currentHeat = '';
+
+      for (let i = 0; i < lines.length; i++) {
+        const line = lines[i].trim();
+        if (!line || line === '---') continue;
+
+        const metaMatch = line.match(/^(\d{2}-\d{2}-\d{4})(?:\s*\|\s*(\d{2}:\d{2})(?:\s*-\s*(Heat\s*\d+))?)?/i);
+        if (metaMatch) {
+          currentDate = metaMatch[1];
+          if (metaMatch[2]) currentTime = metaMatch[2];
+          if (metaMatch[3]) currentHeat = metaMatch[3].replace(/\s+/g, ' ');
+          continue;
+        }
+
+        const heatOnlyMatch = line.match(/^HEAT\s*(\d+)$/i);
+        if (heatOnlyMatch) {
+          currentHeat = `Heat ${heatOnlyMatch[1]}`;
+          continue;
+        }
+
+        const timeOnlyMatch = line.match(/^(\d{2}:\d{2})$/);
+        if (timeOnlyMatch) {
+          currentTime = timeOnlyMatch[1];
+          continue;
+        }
+
+        let pos = null;
+        let kartNummer = null;
+        let coureur = 'Onbekend';
+        let snelsteSec = null;
+        const laps = [];
+
+        if (line.includes('\t') || /\s{2,}/.test(line)) {
+          const cols = line.includes('\t')
+            ? line.split('\t').map(c => c.trim()).filter(Boolean)
+            : line.split(/\s{2,}/).map(c => c.trim()).filter(Boolean);
+
+          if (cols.length >= 4 && /^\d+$/.test(cols[0]) && /^\d+$/.test(cols[1])) {
+            pos = parseInt(cols[0], 10);
+            kartNummer = cols[1];
+            coureur = cols[2] || 'Onbekend';
+            snelsteSec = parseLapTimeToSeconds(cols[3]);
+            for (let c = 4; c < cols.length; c++) {
+              const lapSec = parseLapTimeToSeconds(cols[c]);
+              if (lapSec !== null && lapSec > 0) laps.push(lapSec);
+            }
+          }
+        }
+
+        if (pos === null) {
+          const rowMatch = line.match(/^(\d{1,2})\s+(\d{1,3})\s+(.+?)\s+(\d{1,2}:\d{2}[,.]\d{2}|\d{2}[,.]\d{2})(?:\s+(.*))?$/);
+          if (rowMatch) {
+            pos = parseInt(rowMatch[1], 10);
+            kartNummer = rowMatch[2];
+            coureur = rowMatch[3].trim() || 'Onbekend';
+            snelsteSec = parseLapTimeToSeconds(rowMatch[4]);
+            if (rowMatch[5]) {
+              const extraTimes = rowMatch[5].match(/\d{1,2}:\d{2}[,.]\d{2}|\d{2}[,.]\d{2}/g) || [];
+              for (const t of extraTimes) {
+                const lapSec = parseLapTimeToSeconds(t);
+                if (lapSec !== null && lapSec > 0) laps.push(lapSec);
+              }
+            }
+          }
+        }
+
+        if (pos === null && /^\d{1,2}$/.test(line) && i + 3 < lines.length) {
+          const next1 = lines[i + 1].trim();
+          const next2 = lines[i + 2].trim();
+          const next3 = lines[i + 3].trim();
+          if (/^\d{1,3}$/.test(next1) && /^(\d{1,2}:\d{2}[,.]\d{2}|\d{2}[,.]\d{2})$/.test(next3)) {
+            pos = parseInt(line, 10);
+            kartNummer = next1;
+            coureur = next2 || 'Onbekend';
+            snelsteSec = parseLapTimeToSeconds(next3);
+            let k = i + 4;
+            while (k < lines.length && /^(\d{1,2}:\d{2}[,.]\d{2}|\d{2}[,.]\d{2})$/.test(lines[k].trim())) {
+              const lapSec = parseLapTimeToSeconds(lines[k].trim());
+              if (lapSec !== null && lapSec > 0) laps.push(lapSec);
+              k++;
+            }
+            i = k - 1;
+          }
+        }
+
+        if (pos !== null && kartNummer && snelsteSec !== null && snelsteSec > 0) {
+          if (laps.length === 0) {
+            laps.push(snelsteSec);
+          }
+
+          const runKey = `${currentDate}|${currentTime}|${currentHeat}|${kartNummer}|${pos}|${snelsteSec.toFixed(2)}`;
+          if (seenRunKeys.has(runKey)) continue;
+          seenRunKeys.add(runKey);
+
+          entries.push({
+            datum: currentDate,
+            tijdstip: currentTime,
+            heat: currentHeat || 'Heat ?',
+            pos,
+            kartNummer,
+            coureur,
+            snelsteSec,
+            laps
+          });
+        }
+      }
+
+      return entries;
+    }
+
+    // =========================================================================
+    // DATA LADEN VANAF GITHUB
+    // =========================================================================
+    function getGitHubApiUrl(owner, repoName) {
+      const cleanOwner = (owner || DEFAULT_OWNER).trim();
+      const cleanRepo = (repoName || DEFAULT_REPO_NAME).trim();
+      return `https://api.github.com/repos/${cleanOwner}/${cleanRepo}/contents/heats.txt?ref=main&t=${Date.now()}`;
+    }
+
+    function getRawFallbackUrl(owner, repoName) {
+      const cleanOwner = (owner || DEFAULT_OWNER).trim();
+      const cleanRepo = (repoName || DEFAULT_REPO_NAME).trim();
+      return `https://raw.githubusercontent.com/${cleanOwner}/${cleanRepo}/main/heats.txt?t=${Date.now()}`;
+    }
+
+    async function fetchFromGitHub(isManualRefresh = false) {
+      const refreshIcon = document.getElementById('refreshIcon');
+      const subtitle = document.getElementById('statusSubtitle');
+      refreshIcon.classList.add('animate-spin');
+
+      if (appState.entries.length === 0) {
+        showStateBox(
+          'loading',
+          'Gegevens ophalen van GitHub...',
+          `Direct laden uit ${appState.owner}/${appState.repoName}...`
+        );
+      }
+
+      const fallbackUrl = getRawFallbackUrl(appState.owner, appState.repoName);
+      const apiUrl = getGitHubApiUrl(appState.owner, appState.repoName);
+
+      try {
+        let text = null;
+
+        // 1. Eerst direct ophalen via raw.githubusercontent.com
+        try {
+          const rawRes = await fetch(fallbackUrl, { cache: 'no-store' });
+          if (rawRes.ok) {
+            text = await rawRes.text();
+          } else {
+            console.warn(`Raw fetch status ${rawRes.status}, schakel over naar GitHub API...`);
+          }
+        } catch (rawErr) {
+          console.warn('Raw fetch fout, schakel over naar GitHub API...', rawErr);
+        }
+
+        // 2. Fallback via GitHub REST API
+        if (!text) {
+          const apiRes = await fetch(apiUrl, {
+            headers: { 'Accept': 'application/vnd.github.v3.raw' },
+            cache: 'no-store'
+          });
+          if (!apiRes.ok) {
+            throw new Error(apiRes.status === 404
+              ? 'Bestand heats.txt nog niet gevonden (404). Controleer of de repository openbaar is en Update KartData gedraaid heeft.'
+              : `Serverfout (${apiRes.status}) bij ophalen van GitHub.`);
+          }
+          text = await apiRes.text();
+        }
+
+        const parsed = parseVanDerEndeText(text);
+        const trimmed = (text || '').trim();
+
+        if (parsed.length === 0) {
+          const cached = localStorage.getItem('kartcheck_cached_raw');
+          if (cached) {
+            const parsedCached = parseVanDerEndeText(cached);
+            if (parsedCached.length > 0) {
+              applyParsedEntries(parsedCached);
+              subtitle.textContent = `Laatst opgeslagen data • ${parsedCached.length} ritten • ${appState.availableDates.length} dagen`;
+              if (isManualRefresh) showToast('heats.txt is momenteel leeg op GitHub; opgeslagen data getoond.');
+              return;
+            }
+          }
+          const sample = trimmed.split(/\r?\n/).slice(0, 3).join(' | ').slice(0, 120);
+          throw new Error(`Geen ritten herkend (${trimmed.length} tekens). Eerste regels: "${sample}"`);
+        }
+
+        localStorage.setItem('kartcheck_cached_raw', trimmed);
+        const nowTime = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+        localStorage.setItem('kartcheck_last_sync', nowTime);
+
+        applyParsedEntries(parsed);
+        subtitle.textContent = `Bijgewerkt om ${nowTime} • ${parsed.length} ritten • ${appState.availableDates.length} ${appState.availableDates.length === 1 ? 'dag' : 'dagen'}`;
+        if (isManualRefresh) showToast(`Bijgewerkt: ${appState.availableDates.length} dagen geladen!`);
+      } catch (err) {
+        console.warn('GitHub fetch fout:', err);
+        const cached = localStorage.getItem('kartcheck_cached_raw');
+        if (cached) {
+          const parsedCached = parseVanDerEndeText(cached);
+          if (parsedCached.length > 0) {
+            applyParsedEntries(parsedCached);
+            subtitle.textContent = `Offline cache • ${parsedCached.length} ritten • ${appState.availableDates.length} dagen`;
+            if (isManualRefresh) showToast('Kon niet vernieuwen; opgeslagen data getoond.');
+            return;
+          }
+        }
+
+        subtitle.textContent = 'Wachten op heats.txt';
+        showStateBox(
+          'warning',
+          'Nog geen online heats beschikbaar',
+          err.message
+        );
+      } finally {
+        refreshIcon.classList.remove('animate-spin');
+      }
+    }
+
+    function applyParsedEntries(entries) {
+      appState.entries = entries;
+
+      const dateSet = new Set(entries.map(e => e.datum));
+      appState.availableDates = [...dateSet].sort((a, b) => dateToSortKey(b) - dateToSortKey(a));
+
+      if (appState.availableDates.length > 0) {
+        if (appState.selectedDateMode !== 'ALL' && !appState.availableDates.includes(appState.selectedDateMode)) {
+          appState.selectedDateMode = appState.availableDates[0];
+        } else if (!appState.selectedDateMode) {
+          appState.selectedDateMode = appState.availableDates[0];
+        }
+      } else {
+        appState.selectedDateMode = 'ALL';
+      }
+
+      renderDaySelector();
+      renderLeaderboard();
+    }
+
+    // =========================================================================
+    // DAG-KIEZER & FILTERS
+    // =========================================================================
+    function renderDaySelector() {
+      const container = document.getElementById('daySelectorContainer');
+      const badge = document.getElementById('selectedDayBadge');
+      const todayStr = getTodayString();
+
+      if (appState.availableDates.length === 0) {
+        container.innerHTML = `<span class="text-xs text-slate-500">Geen datums geladen</span>`;
+        badge.textContent = '-';
+        return;
+      }
+
+      let html = '';
+
+      const activeAll = appState.selectedDateMode === 'ALL';
+      html += `
+        <button onclick="selectDateMode('ALL')"
+          class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+            activeAll
+              ? 'bg-racing-red text-white border-racing-red shadow-md shadow-racing-red/20'
+              : 'bg-track-800 text-slate-300 border-slate-700/70 hover:bg-track-700'
+          }">
+          Alle dagen
+        </button>
+      `;
+
+      for (const dateStr of appState.availableDates) {
+        const isToday = dateStr === todayStr;
+        const isActive = appState.selectedDateMode === dateStr;
+        const label = isToday ? `${formatDayLabel(dateStr)} (Vandaag)` : formatDayLabel(dateStr);
+
+        html += `
+          <button onclick="selectDateMode('${dateStr}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition border ${
+              isActive
+                ? 'bg-racing-red text-white border-racing-red shadow-md shadow-racing-red/20'
+                : isToday
+                  ? 'bg-track-800/80 text-amber-300 border-amber-500/30 hover:bg-track-700'
+                  : 'bg-track-800 text-slate-200 border-slate-700/70 hover:bg-track-700'
+            }">
+            ${label}
+          </button>
+        `;
+      }
+
+      container.innerHTML = html;
+
+      const count = appState.availableDates.length;
+      badge.textContent = `${count} ${count === 1 ? 'dag' : 'dagen'} beschikbaar`;
+      badge.className = 'text-xs font-semibold text-emerald-400';
+    }
+
+    function selectDateMode(mode) {
+      appState.selectedDateMode = mode;
+      renderDaySelector();
+      renderLeaderboard();
+    }
+
+    function setThreshold(sec) {
+      appState.thresholdSec = sec;
+      document.querySelectorAll('.thresh-btn').forEach(btn => {
+        const btnSec = parseFloat(btn.getAttribute('data-sec'));
+        if (btnSec === sec) {
+          btn.className = 'thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
+        } else {
+          btn.className = 'thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
+        }
+      });
+      renderLeaderboard();
+    }
+
+    function setMinThreshold(sec) {
+      appState.minThresholdSec = sec;
+      document.querySelectorAll('.min-thresh-btn').forEach(btn => {
+        const btnSec = parseFloat(btn.getAttribute('data-min-sec'));
+        if (btnSec === sec) {
+          btn.className = 'min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
+        } else {
+          btn.className = 'min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
+        }
+      });
+      renderLeaderboard();
+    }
+
+    function isLapWithinRange(lapSec) {
+      if (lapSec >= appState.thresholdSec) return false;
+      if (appState.minThresholdSec > 0 && lapSec < appState.minThresholdSec) return false;
+      return true;
+    }
+
+    // =========================================================================
+    // RANGLIJST GROEPEREN & RENDEREN
+    // =========================================================================
+    function renderLeaderboard() {
+      const container = document.getElementById('leaderboardContainer');
+      const statsBar = document.getElementById('statsBar');
+      const summaryText = document.getElementById('summaryText');
+      const searchQuery = document.getElementById('kartSearchInput').value.trim();
+      const sortMode = document.getElementById('sortSelect').value;
+
+      if (appState.entries.length === 0) return;
+
+      const filteredByDate = appState.selectedDateMode === 'ALL'
+        ? appState.entries
+        : appState.entries.filter(e => e.datum === appState.selectedDateMode);
+
+      const kartMap = new Map();
+      for (const entry of filteredByDate) {
+        // Sla ritten over waarvan de snelste tijd onder de minimale grens valt (kinderkarts)
+        if (appState.minThresholdSec > 0 && entry.snelsteSec < appState.minThresholdSec) {
+          continue;
+        }
+
+        // Filter individuele rondetijden onder de minimale grens
+        const validLaps = entry.laps.filter(l => appState.minThresholdSec <= 0 || l >= appState.minThresholdSec);
+        if (validLaps.length === 0) continue;
+
+        const bestValidLap = Math.min(...validLaps);
+        if (appState.minThresholdSec > 0 && bestValidLap < appState.minThresholdSec) {
+          continue;
+        }
+
+        if (!kartMap.has(entry.kartNummer)) {
+          kartMap.set(entry.kartNummer, {
+            kartNummer: entry.kartNummer,
+            runs: [],
+            uniqueHeatKeys: new Set(),
+            allLapTimes: [],
+            bestSec: Infinity,
+            bestHeatInfo: '',
+            fastLapsCount: 0
+          });
+        }
+        const k = kartMap.get(entry.kartNummer);
+        k.runs.push({ ...entry, laps: validLaps, snelsteSec: bestValidLap });
+        k.uniqueHeatKeys.add(`${entry.datum}_${entry.tijdstip}_${entry.heat}`);
+
+        if (bestValidLap < k.bestSec) {
+          k.bestSec = bestValidLap;
+          k.bestHeatInfo = `${formatDayLabel(entry.datum)} • ${entry.heat}`;
+        }
+
+        for (const lapSec of validLaps) {
+          k.allLapTimes.push(lapSec);
+          if (isLapWithinRange(lapSec)) {
+            k.fastLapsCount++;
+          }
+        }
+      }
+
+      let karts = [...kartMap.values()].map(k => {
+        const sortedLaps = [...k.allLapTimes].sort((a, b) => a - b);
+        const top3 = sortedLaps.slice(0, 3);
+        const avgTop3Sec = top3.length > 0
+          ? top3.reduce((acc, v) => acc + v, 0) / top3.length
+          : k.bestSec;
+
+        return {
+          ...k,
+          uniqueHeatsCount: k.uniqueHeatKeys.size,
+          avgTop3Sec
+        };
+      });
+
+      if (appState.thresholdSec < 900) {
+        karts = karts.filter(k => k.bestSec < appState.thresholdSec);
+      }
+
+      if (appState.minThresholdSec > 0) {
+        karts = karts.filter(k => k.bestSec >= appState.minThresholdSec);
+      }
+
+      if (searchQuery) {
+        karts = karts.filter(k => k.kartNummer.includes(searchQuery));
+      }
+
+      karts.sort((a, b) => {
+        if (sortMode === 'fastCount') {
+          return b.fastLapsCount - a.fastLapsCount || a.bestSec - b.bestSec;
+        }
+        if (sortMode === 'avgTop3') {
+          return a.avgTop3Sec - b.avgTop3Sec;
+        }
+        if (sortMode === 'kartNum') {
+          return parseInt(a.kartNummer, 10) - parseInt(b.kartNummer, 10);
+        }
+        return a.bestSec - b.bestSec;
+      });
+
+      if (karts.length === 0) {
+        statsBar.classList.add('hidden');
+        container.innerHTML = '';
+        showStateBox(
+          'empty',
+          'Geen karts gevonden binnen deze selectie',
+          `Geen karts gevonden binnen de gekozen rondetijdgrenzen op deze selectie. Pas de filters of dag aan.`
+        );
+        document.getElementById('stateActions').classList.add('hidden');
+        return;
+      }
+
+      hideStateBox();
+      statsBar.classList.remove('hidden');
+      statsBar.classList.add('flex');
+      const activeDayLabel = appState.selectedDateMode === 'ALL' ? 'alle dagen' : formatDayLabel(appState.selectedDateMode);
+      summaryText.innerHTML = `<strong class="text-white">${karts.length}</strong> snelle karts op <strong class="text-white">${activeDayLabel}</strong> (${filteredByDate.length} ritten)`;
+
+      container.innerHTML = karts.map((k, idx) => {
+        const rank = idx + 1;
+        const isExpanded = appState.expandedKarts.has(k.kartNummer);
+        const rankBadgeStyle = rank === 1
+          ? 'bg-amber-400 text-slate-950 font-black'
+          : rank === 2
+            ? 'bg-slate-300 text-slate-950 font-extrabold'
+            : rank === 3
+              ? 'bg-amber-700 text-white font-extrabold'
+              : 'bg-track-800 text-slate-400 font-bold';
+
+        const sortedRuns = [...k.runs].sort((a, b) => a.snelsteSec - b.snelsteSec);
+
+        return `
+          <div class="bg-track-900/95 border ${rank === 1 ? 'border-amber-500/40' : 'border-slate-800'} rounded-2xl overflow-hidden transition hover:border-slate-700">
+            <button onclick="toggleKartExpand('${k.kartNummer}')" class="w-full p-3.5 flex items-center justify-between gap-3 text-left">
+              <div class="flex items-center gap-3 min-w-0">
+                <span class="w-7 h-7 rounded-lg text-xs flex items-center justify-center shrink-0 ${rankBadgeStyle}">
+                  ${rank}
+                </span>
+
+                <div class="px-3 py-1.5 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 shrink-0">
+                  <span class="text-xs text-slate-400 font-bold">#</span><span class="font-mono font-black text-lg text-white">${k.kartNummer}</span>
+                </div>
+
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 flex-wrap">
+                    <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
+                      ${k.fastLapsCount}x snel
+                    </span>
+                    <span class="text-xs text-slate-400">
+                      ${k.uniqueHeatsCount} ${k.uniqueHeatsCount === 1 ? 'heat' : 'heats'}
+                    </span>
+                  </div>
+                  <div class="text-[11px] text-slate-400 mt-1 truncate">
+                    Gem. top 3: <span class="font-mono text-slate-200 font-semibold">${formatSecondsToLapTime(k.avgTop3Sec)}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex items-center gap-2.5 shrink-0">
+                <div class="text-right">
+                  <div class="font-mono font-extrabold text-base sm:text-lg text-white tracking-tight">
+                    ${formatSecondsToLapTime(k.bestSec)}
+                  </div>
+                  <div class="text-[10px] text-slate-400 font-medium">${k.bestHeatInfo}</div>
+                </div>
+                <svg class="w-4 h-4 text-slate-500 transition-transform ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            ${isExpanded ? `
+              <div class="border-t border-slate-800/80 bg-track-950/60 px-3.5 py-2.5 space-y-1.5">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Gereden heats met kart #${k.kartNummer}</div>
+                ${sortedRuns.map(run => {
+                  const isFast = isLapWithinRange(run.snelsteSec);
+                  const fastInRun = run.laps.filter(l => isLapWithinRange(l)).length;
+                  return `
+                    <div class="flex items-center justify-between text-xs py-1.5 px-2.5 rounded-xl bg-track-900/90 border border-slate-800/80">
+                      <div class="min-w-0 pr-2">
+                        <div class="font-semibold text-slate-200 truncate">${escapeHtml(run.coureur)}</div>
+                        <div class="text-[11px] text-slate-400">
+                          ${formatDayLabel(run.datum)} • ${run.tijdstip ? run.tijdstip + ' - ' : ''}${run.heat} (P${run.pos})
+                          ${fastInRun > 0 ? `<span class="text-emerald-400 ml-1">• ${fastInRun} snelle ronden</span>` : ''}
+                        </div>
+                      </div>
+                      <div class="font-mono font-bold text-sm shrink-0 ${isFast ? 'text-emerald-400' : 'text-slate-400'}">
+                        ${formatSecondsToLapTime(run.snelsteSec)}
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleKartExpand(kartNum) {
+      if (appState.expandedKarts.has(kartNum)) {
+        appState.expandedKarts.delete(kartNum);
+      } else {
+        appState.expandedKarts.add(kartNum);
+      }
+      renderLeaderboard();
+    }
+
+    // =========================================================================
+    // UI HELPERS & MODALS
+    // =========================================================================
+    function showStateBox(type, title, message) {
+      const box = document.getElementById('stateContainer');
+      const actions = document.getElementById('stateActions');
+      document.getElementById('stateTitle').textContent = title;
+      document.getElementById('stateMessage').textContent = message;
+      box.classList.remove('hidden');
+      actions.classList.remove('hidden');
+    }
+
+    function hideStateBox() {
+      document.getElementById('stateContainer').classList.add('hidden');
+    }
+
+    function openModal(id) {
+      if (id === 'settingsModal') {
+        const ownerInput = document.getElementById('ownerInput');
+        const repoNameInput = document.getElementById('repoNameInput');
+        ownerInput.value = appState.owner;
+        repoNameInput.value = appState.repoName;
+        const updatePreview = () => {
+          document.getElementById('previewApiUrl').textContent =
+            `https://raw.githubusercontent.com/${ownerInput.value.trim() || DEFAULT_OWNER}/${repoNameInput.value.trim() || DEFAULT_REPO_NAME}/main/heats.txt`;
+        };
+        updatePreview();
+        ownerInput.oninput = updatePreview;
+        repoNameInput.oninput = updatePreview;
+      }
+      document.getElementById(id).classList.remove('hidden');
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add('hidden');
+    }
+
+    function saveSettings() {
+      const ownerVal = document.getElementById('ownerInput').value.trim() || DEFAULT_OWNER;
+      const repoVal = document.getElementById('repoNameInput').value.trim() || DEFAULT_REPO_NAME;
+      appState.owner = ownerVal;
+      appState.repoName = repoVal;
+      localStorage.setItem('kartcheck_owner', ownerVal);
+      localStorage.setItem('kartcheck_reponame', repoVal);
+      closeModal('settingsModal');
+      fetchFromGitHub(true);
+    }
+
+    function resetSettings() {
+      appState.owner = DEFAULT_OWNER;
+      appState.repoName = DEFAULT_REPO_NAME;
+      localStorage.setItem('kartcheck_owner', DEFAULT_OWNER);
+      localStorage.setItem('kartcheck_reponame', DEFAULT_REPO_NAME);
+      document.getElementById('ownerInput').value = DEFAULT_OWNER;
+      document.getElementById('repoNameInput').value = DEFAULT_REPO_NAME;
+      document.getElementById('previewApiUrl').textContent =
+        `https://raw.githubusercontent.com/${DEFAULT_OWNER}/${DEFAULT_REPO_NAME}/main/heats.txt`;
+      showToast('Standaard GitHub-koppeling hersteld');
+    }
+
+    function clearStoredData() {
+      localStorage.removeItem('kartcheck_cached_raw');
+      localStorage.removeItem('kartcheck_last_sync');
+      document.getElementById('manualTextArea').value = '';
+      appState.entries = [];
+      appState.availableDates = [];
+      closeModal('pasteModal');
+      showToast('Opgeslagen data gewist — opnieuw ophalen...');
+      fetchFromGitHub(false);
+    }
+
+    function handleFileUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById('manualTextArea').value = e.target.result;
+        processManualText();
+      };
+      reader.readAsText(file);
+    }
+
+    function processManualText() {
+      const raw = document.getElementById('manualTextArea').value;
+      const parsed = parseVanDerEndeText(raw);
+      if (parsed.length === 0) {
+        showToast('Geen geldige heats herkend in de tekst');
+        return;
+      }
+      localStorage.setItem('kartcheck_cached_raw', raw);
+      localStorage.setItem('kartcheck_last_sync', new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }));
+      applyParsedEntries(parsed);
+      document.getElementById('statusSubtitle').textContent = `Handmatig geladen • ${parsed.length} ritten`;
+      closeModal('pasteModal');
+      showToast(`${parsed.length} ritten succesvol ingeladen!`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 3000);
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      fetchFromGitHub(false);
+    });
+  </script>
+</body>
+</html>
