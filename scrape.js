@@ -10,6 +10,7 @@ const fs = require('fs');
   const out = [];
   let currentMonthOffset = 0;
 
+  // Loop van gisteren (i=1) t/m 14 dagen terug (zonder vandaag)
   for (let i = 1; i <= 14; i++) {
     const now = new Date();
     const d = new Date();
@@ -43,6 +44,7 @@ const fs = require('fs');
     await dayCell.click({ force: true });
     await page.waitForTimeout(2200);
 
+    // Lees de labels één keer per dag in vaste volgorde uit
     const heatLabels = await page.evaluate(() => {
       return [...document.querySelectorAll('a,button,tr,div,span')]
         .map(e => e.innerText.replace(/\s+/g, ' ').trim())
@@ -50,20 +52,32 @@ const fs = require('fs');
     });
 
     const uniqueLabels = [...new Set(heatLabels)];
-    console.log(`${datumStr}: ${uniqueLabels.length} heats gevonden`, uniqueLabels);
+    console.log(`${datumStr}: ${uniqueLabels.length} heats gevonden ->`, uniqueLabels);
 
     for (const label of uniqueLabels) {
       const heatNumMatch = label.match(/Heat\s*(\d+)/i);
       const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
-      const heatEl = page.locator('a,button,tr,div,span')
-        .filter({ hasText: label })
-        .last();
+      // Zoek het meest specifieke zichtbare element met exact dit label
+      const candidates = page.locator('a,button,tr,div,span').filter({ hasText: label });
+      const count = await candidates.count();
+      let clicked = false;
 
-      if (!(await heatEl.isVisible().catch(() => false))) continue;
+      for (let idx = count - 1; idx >= 0; idx--) {
+        const el = candidates.nth(idx);
+        if (await el.isVisible().catch(() => false)) {
+          await el.scrollIntoViewIfNeeded().catch(() => {});
+          await el.click({ force: true });
+          clicked = true;
+          break;
+        }
+      }
 
-      await heatEl.scrollIntoViewIfNeeded().catch(() => {});
-      await heatEl.click({ force: true });
+      if (!clicked) {
+        console.warn(`Kon heat niet aanklikken op ${datumStr}: ${label}`);
+        continue;
+      }
+
       await page.waitForTimeout(2200);
 
       const bodyText = await page.evaluate(() => {
@@ -74,12 +88,14 @@ const fs = require('fs');
 
       if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
         out.push(`${datumStr} | ${label}\n${bodyText}`);
+      } else {
+        console.warn(`Geen geldige uitslag gelezen voor ${datumStr} | ${label}`);
       }
 
       const terug = page.locator('text=Ga terug').first();
       if (await terug.isVisible().catch(() => false)) {
         await terug.click();
-        await page.waitForTimeout(1500);
+        await page.waitForTimeout(1600);
       }
     }
   }
