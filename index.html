@@ -129,15 +129,15 @@
           <div class="flex items-center justify-between gap-1.5">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kart range</span>
             <div class="flex items-center gap-1">
-              <input id="kartMinInput" type="number" min="0" max="999" placeholder="Van" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
+              <input id="kartMinInput" type="number" min="0" max="999" value="0" placeholder="Van" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
                 class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
               <span class="text-xs text-slate-500 font-bold">-</span>
-              <input id="kartMaxInput" type="number" min="0" max="999" placeholder="Tot" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
+              <input id="kartMaxInput" type="number" min="0" max="999" value="35" placeholder="Tot" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
                 class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
             </div>
           </div>
           <div class="relative">
-            <input id="kartSearchInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            <input id="kartSearchInput" type="text" value="0 tm 35" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
               placeholder="Of bijv. 0 tm 35 / 106" oninput="handleSearchInputChange()" onchange="handleSearchInputChange()"
               class="w-full bg-track-950 border border-slate-700 rounded-xl pl-8 pr-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
             <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
@@ -151,7 +151,7 @@
       <div class="bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
         <div class="flex items-center justify-between gap-2">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Min tijd (bovengrens te snel / kinderkarts)</span>
-          <input id="minTimeInput" type="text" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
+          <input id="minTimeInput" type="text" value="1:06" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
             class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
         </div>
         <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons"></div>
@@ -222,11 +222,11 @@
             <span class="text-[11px] text-slate-400 font-mono">Bijv. 1:08,00 of 65</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <input id="presetMax1Input" type="text" placeholder="1:08,00"
+            <input id="presetMax1Input" type="text" placeholder="1:09,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-            <input id="presetMax2Input" type="text" placeholder="1:05,00"
+            <input id="presetMax2Input" type="text" placeholder="1:08,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-            <input id="presetMax3Input" type="text" placeholder="1:00,00"
+            <input id="presetMax3Input" type="text" placeholder="1:07,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
           </div>
         </div>
@@ -235,14 +235,14 @@
         <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
             <span class="text-xs font-bold uppercase tracking-wider text-slate-300">3 Voorsteltijden Min tijd</span>
-            <span class="text-[11px] text-slate-400 font-mono">Bijv. 1:03,00 of 60</span>
+            <span class="text-[11px] text-slate-400 font-mono">Bijv. 1:06,00 of 60</span>
           </div>
           <div class="grid grid-cols-3 gap-2">
-            <input id="presetMin1Input" type="text" placeholder="1:00,00"
+            <input id="presetMin1Input" type="text" placeholder="1:05,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-            <input id="presetMin2Input" type="text" placeholder="1:03,00"
+            <input id="presetMin2Input" type="text" placeholder="1:06,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-            <input id="presetMin3Input" type="text" placeholder="1:04,00"
+            <input id="presetMin3Input" type="text" placeholder="1:07,00"
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
           </div>
         </div>
@@ -321,8 +321,8 @@
     const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
     const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
 
-    const DEFAULT_MAX_PRESETS = [68.00, 65.00, 60.00];
-    const DEFAULT_MIN_PRESETS = [60.00, 63.00, 64.00];
+    const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
+    const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
 
     function getInitialRepoConfig() {
       const savedOwner = localStorage.getItem('kartcheck_owner');
@@ -367,8 +367,8 @@
       entries: [],
       availableDates: [],
       selectedDateMode: 'ALL',
-      thresholdSec: initialPresets.maxPresets[0],
-      minThresholdSec: 0,
+      thresholdSec: 68.00,
+      minThresholdSec: 66.00,
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
       expandedKarts: new Set()
@@ -891,7 +891,12 @@
     function restoreFilterState() {
       try {
         const raw = localStorage.getItem(FILTER_STORAGE_KEY);
-        if (!raw) return;
+        if (!raw) {
+          if (document.getElementById('minTimeInput')?.value.trim()) {
+            updateMinButtonStyles(null);
+          }
+          return;
+        }
         const saved = JSON.parse(raw);
 
         if (saved.selectedDateMode) {
@@ -906,15 +911,15 @@
         if (saved.sortMode && document.getElementById('sortSelect')) {
           document.getElementById('sortSelect').value = saved.sortMode;
         }
-        if (document.getElementById('maxTimeInput') && saved.maxTimeInput) {
+        if (document.getElementById('maxTimeInput') && saved.maxTimeInput !== undefined) {
           document.getElementById('maxTimeInput').value = saved.maxTimeInput;
-          updateMaxButtonStyles(null);
+          updateMaxButtonStyles(saved.maxTimeInput.trim() ? null : appState.thresholdSec);
         } else {
           updateMaxButtonStyles(appState.thresholdSec);
         }
-        if (document.getElementById('minTimeInput') && saved.minTimeInput) {
+        if (document.getElementById('minTimeInput') && saved.minTimeInput !== undefined) {
           document.getElementById('minTimeInput').value = saved.minTimeInput;
-          updateMinButtonStyles(null);
+          updateMinButtonStyles(saved.minTimeInput.trim() ? null : appState.minThresholdSec);
         } else {
           updateMinButtonStyles(appState.minThresholdSec);
         }
