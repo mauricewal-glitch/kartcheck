@@ -1,0 +1,16 @@
+{
+  "name": "KartCheck - Van der Ende",
+  "short_name": "KartCheck",
+  "start_url": "/kartcheck/",
+  "scope": "/kartcheck/",
+  "display": "standalone",
+  "background_color": "#0B0F19",
+  "theme_color": "#0B0F19",
+  "icons": [
+    {
+      "src": "https://cdn-icons-png.flaticon.com/512/2468/2468818.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
