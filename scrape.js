@@ -5,7 +5,7 @@ const fs = require('fs');
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(2000);
 
   const out = [];
   const seenBlocks = new Set();
@@ -20,26 +20,33 @@ const fs = require('fs');
     let currentMonthOffset = 0;
 
     while (currentMonthOffset < neededMonthOffset) {
-      const prevBtn = page.locator('.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"]').first();
+      const prevBtn = page.locator('.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"], button[aria-label*="Vorige"], button[title*="Vorige"]').first();
       if (await prevBtn.isVisible().catch(() => false)) {
         await prevBtn.click();
-        await page.waitForTimeout(500);
+        await page.waitForTimeout(600);
         currentMonthOffset++;
       } else {
         break;
       }
     }
 
-    const dayCell = page.locator('.e-calendar td:not(.e-other-month), [role="gridcell"]:not(.e-other-month)')
-      .filter({ hasText: new RegExp(`^${dag}$`) }).first();
+    const cells = page.locator('td, [role="gridcell"]');
+    const count = await cells.count();
 
-    if (!(await dayCell.isVisible().catch(() => false))) {
-      return false;
+    for (let idx = 0; idx < count; idx++) {
+      const cell = cells.nth(idx);
+      const cls = (await cell.getAttribute('class').catch(() => '')) || '';
+      if (cls.includes('e-other-month') || cls.includes('other-month')) continue;
+
+      const txt = ((await cell.innerText().catch(() => '')) || '').trim();
+      if (new RegExp(`(^|\\s)${dag}(\\s|$)`).test(txt) && await cell.isVisible().catch(() => false)) {
+        await cell.click({ force: true });
+        await page.waitForTimeout(1000);
+        return true;
+      }
     }
 
-    await dayCell.click({ force: true });
-    await page.waitForTimeout(900);
-    return true;
+    return false;
   }
 
   for (let i = 1; i <= 14; i++) {
