@@ -3,14 +3,14 @@ const fs = require('fs');
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 1400 } });
+  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
 
   const out = [];
   let currentMonthOffset = 0;
 
-  // Loop van gisteren (i=1) t/m 14 dagen terug (zonder vandaag)
+  // Loop van gisteren (i=1) t/m 14 dagen terug (2 weken, zonder vandaag)
   for (let i = 1; i <= 14; i++) {
     const now = new Date();
     const d = new Date();
@@ -26,7 +26,6 @@ const fs = require('fs');
       await page.waitForTimeout(1500);
     }
 
-    // Blader naar vorige maand indien nodig
     while (currentMonthOffset < neededMonthOffset) {
       const prevBtn = page.locator('.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"]').first();
       if (await prevBtn.isVisible().catch(() => false)) {
@@ -43,9 +42,8 @@ const fs = require('fs');
 
     if (!(await dayCell.isVisible().catch(() => false))) continue;
     await dayCell.click({ force: true });
-    await page.waitForTimeout(2200);
+    await page.waitForTimeout(2000);
 
-    // Verzamel alle unieke heat-labels van die dag
     const heatLabels = await page.evaluate(() => {
       return [...document.querySelectorAll('a,button,tr,div,span')]
         .map(e => e.innerText.replace(/\s+/g, ' ').trim())
@@ -56,15 +54,14 @@ const fs = require('fs');
       const heatNumMatch = label.match(/Heat\s*(\d+)/i);
       const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
-      // Zoek exact de regel met tijd + heatnummer en scroll erheen
       const heatEl = page.locator('a,button,tr,div')
-        .filter({ hasText: new RegExp(`^\\s*${label.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\s*$`, 'i') })
-        .first();
+        .filter({ hasText: new RegExp(`Heat\\s*${expectedHeat}\\b`, 'i') })
+        .last();
 
-      if (await heatEl.count() === 0) continue;
-      await heatEl.scrollIntoViewIfNeeded().catch(() => {});
+      if (!(await heatEl.isVisible().catch(() => false))) continue;
+
       await heatEl.click({ force: true });
-      await page.waitForTimeout(2200);
+      await page.waitForTimeout(2000);
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText;
@@ -79,12 +76,18 @@ const fs = require('fs');
       const terug = page.locator('text=Ga terug').first();
       if (await terug.isVisible().catch(() => false)) {
         await terug.click();
-        await page.waitForTimeout(1600);
+        await page.waitForTimeout(1200);
       }
     }
   }
 
-  fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
   await browser.close();
+
+  if (out.length > 0) {
+    fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
+  } else {
+    console.warn('Geen heats gevonden; bestaande heats.txt wordt niet overschreven.');
+  }
+
   console.log('Opgeslagen unieke heats (14 dagen, zonder vandaag):', out.length);
 })();
