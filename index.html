@@ -297,6 +297,7 @@
   <script>
     const DEFAULT_OWNER = 'mauricewal-glitch';
     const DEFAULT_REPO_NAME = 'kartcheck';
+    const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
 
     function getInitialRepoConfig() {
       const savedOwner = localStorage.getItem('kartcheck_owner');
@@ -782,7 +783,72 @@
       }
     }
 
+    function saveFilterState() {
+      const stateToSave = {
+        selectedDateMode: appState.selectedDateMode,
+        thresholdSec: appState.thresholdSec,
+        minThresholdSec: appState.minThresholdSec,
+        sortMode: document.getElementById('sortSelect')?.value || 'best',
+        maxTimeInput: document.getElementById('maxTimeInput')?.value || '',
+        minTimeInput: document.getElementById('minTimeInput')?.value || '',
+        kartMinInput: document.getElementById('kartMinInput')?.value || '',
+        kartMaxInput: document.getElementById('kartMaxInput')?.value || '',
+        kartSearchInput: document.getElementById('kartSearchInput')?.value || ''
+      };
+      try {
+        localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(stateToSave));
+      } catch (e) {
+        console.warn('Kon filterinstellingen niet opslaan:', e);
+      }
+    }
+
+    function restoreFilterState() {
+      try {
+        const raw = localStorage.getItem(FILTER_STORAGE_KEY);
+        if (!raw) return;
+        const saved = JSON.parse(raw);
+
+        if (saved.selectedDateMode) {
+          appState.selectedDateMode = saved.selectedDateMode;
+        }
+        if (typeof saved.thresholdSec === 'number') {
+          appState.thresholdSec = saved.thresholdSec;
+        }
+        if (typeof saved.minThresholdSec === 'number') {
+          appState.minThresholdSec = saved.minThresholdSec;
+        }
+        if (saved.sortMode && document.getElementById('sortSelect')) {
+          document.getElementById('sortSelect').value = saved.sortMode;
+        }
+        if (document.getElementById('maxTimeInput') && saved.maxTimeInput) {
+          document.getElementById('maxTimeInput').value = saved.maxTimeInput;
+          updateMaxButtonStyles(null);
+        } else {
+          updateMaxButtonStyles(appState.thresholdSec);
+        }
+        if (document.getElementById('minTimeInput') && saved.minTimeInput) {
+          document.getElementById('minTimeInput').value = saved.minTimeInput;
+          updateMinButtonStyles(null);
+        } else {
+          updateMinButtonStyles(appState.minThresholdSec);
+        }
+        if (document.getElementById('kartMinInput') && saved.kartMinInput !== undefined) {
+          document.getElementById('kartMinInput').value = saved.kartMinInput;
+        }
+        if (document.getElementById('kartMaxInput') && saved.kartMaxInput !== undefined) {
+          document.getElementById('kartMaxInput').value = saved.kartMaxInput;
+        }
+        if (document.getElementById('kartSearchInput') && saved.kartSearchInput !== undefined) {
+          document.getElementById('kartSearchInput').value = saved.kartSearchInput;
+        }
+      } catch (e) {
+        console.warn('Kon filterinstellingen niet herstellen:', e);
+      }
+    }
+
     function renderLeaderboard() {
+      saveFilterState();
+
       const container = document.getElementById('leaderboardContainer');
       const statsBar = document.getElementById('statsBar');
       const summaryText = document.getElementById('summaryText');
@@ -1087,6 +1153,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      restoreFilterState();
       fetchFromGitHub(false);
     });
   </script>
