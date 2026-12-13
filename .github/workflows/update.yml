@@ -1,0 +1,23 @@
+name: Update KartData
+on:
+  schedule:
+    - cron: '0 6 * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - run: npm install && npx playwright install chromium
+      - run: node scrape.js
+      - run: |
+          git config user.name "KartBot"
+          git config user.email "bot@users.noreply.github.com"
+          git add heats.txt
+          git diff --staged --quiet || git commit -m "Update heats"
+          git push
