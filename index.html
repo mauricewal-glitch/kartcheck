@@ -38,7 +38,6 @@
     };
   </script>
   <style>
-    /* Verberg scrollbalken op horizontale dag-kiezer voor strakke mobiele UI */
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
     body {
@@ -59,7 +58,6 @@
     <div class="max-w-3xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-racing-red to-racing-dark flex items-center justify-center shadow-lg shadow-racing-red/25 shrink-0">
-          <!-- Checkered Flag / Kart Icon -->
           <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3 21v-4m0 0V5a2 2 0 012-2h6.5l1 1H21l-3 6 3 6h-8.5l-1-1H5a2 2 0 00-2 2zm9-13.5V9" />
           </svg>
@@ -110,26 +108,24 @@
         <span id="selectedDayBadge" class="text-xs font-medium text-emerald-400">Laden...</span>
       </div>
 
-      <!-- Horizontale scrollbare knoppen voor dagen -->
-      <div id="daySelectorContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1">
-        <!-- Wordt gevuld via JS -->
-      </div>
+      <div id="daySelectorContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
     <!-- Filters & Zoeken -->
     <section class="grid grid-cols-1 sm:grid-cols-12 gap-3">
       <!-- Tijdslimiet knoppen -->
       <div class="sm:col-span-8 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Maximale rondetijd</span>
-        <div class="grid grid-cols-4 gap-1.5" id="thresholdButtons">
-          <button onclick="setThreshold(70.00)" data-sec="70" class="thresh-btn py-2 px-2 rounded-xl text-xs font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">&lt; 1:10,00</button>
-          <button onclick="setThreshold(68.00)" data-sec="68" class="thresh-btn py-2 px-2 rounded-xl text-xs font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:08,00</button>
-          <button onclick="setThreshold(65.00)" data-sec="65" class="thresh-btn py-2 px-2 rounded-xl text-xs font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:05,00</button>
-          <button onclick="setThreshold(999)" data-sec="999" class="thresh-btn py-2 px-2 rounded-xl text-xs font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Alles</button>
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Maximale rondetijd (filter langzame ritten)</span>
+        <div class="grid grid-cols-5 gap-1.5" id="thresholdButtons">
+          <button onclick="setThreshold(70.00)" data-sec="70" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">&lt; 1:10,00</button>
+          <button onclick="setThreshold(68.00)" data-sec="68" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:08,00</button>
+          <button onclick="setThreshold(65.00)" data-sec="65" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:05,00</button>
+          <button onclick="setThreshold(60.00)" data-sec="60" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:00,00</button>
+          <button onclick="setThreshold(999)" data-sec="999" class="thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">Alles</button>
         </div>
       </div>
 
-      <!-- Zoek op Kartnummer & Sortering -->
+      <!-- Zoek op Kartnummer -->
       <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
         <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Zoek kart #</span>
         <div class="relative">
@@ -178,13 +174,10 @@
     </div>
 
     <!-- Kart Ranglijst -->
-    <section id="leaderboardContainer" class="space-y-2.5 pb-10">
-      <!-- Kart kaarten worden hier gerenderd -->
-    </section>
-
+    <section id="leaderboardContainer" class="space-y-2.5 pb-10"></section>
   </main>
 
-  <!-- Toast Bericht (geen alert!) -->
+  <!-- Toast Bericht -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
     <div id="toastInner" class="bg-slate-900 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2">
       <span id="toastText">Melding</span>
@@ -214,7 +207,7 @@
               class="w-full bg-track-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-racing-red" />
           </div>
         </div>
-        <p class="text-xs text-slate-400">De app laadt <code class="text-slate-300">heats.txt</code> direct via de GitHub API (zonder 5-minuten CDN-vertraging).</p>
+        <p class="text-xs text-slate-400">De app laadt <code class="text-slate-300">heats.txt</code> direct via de GitHub API.</p>
 
         <div class="bg-track-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 space-y-1">
           <div class="font-semibold text-slate-300">Primaire API-bron:</div>
@@ -271,13 +264,9 @@
   </div>
 
   <script>
-    // =========================================================================
-    // STATE & CONFIGURATIE
-    // =========================================================================
     const DEFAULT_OWNER = 'mauricewal-glitch';
     const DEFAULT_REPO_NAME = 'kartcheck';
 
-    // Migreer eventuele eerdere 'owner/repo' instelling netjes naar losse velden
     function getInitialRepoConfig() {
       const savedOwner = localStorage.getItem('kartcheck_owner');
       const savedRepoName = localStorage.getItem('kartcheck_reponame');
@@ -297,14 +286,13 @@
     let appState = {
       owner: initialConfig.owner,
       repoName: initialConfig.repoName,
-      entries: [],             // Alle geparste kart-heat records
-      availableDates: [],      // Gesorteerde unieke datums (nieuw -> oud)
-      selectedDateMode: 'ALL', // 'ALL' | 'DD-MM-YYYY'
-      thresholdSec: 70.00,     // Standaard < 1:10,00 (70.00 seconden)
+      entries: [],
+      availableDates: [],
+      selectedDateMode: 'ALL',
+      thresholdSec: 70.00,
       expandedKarts: new Set()
     };
 
-    // Helper: vandaag in DD-MM-YYYY formaat
     function getTodayString() {
       const now = new Date();
       const dd = String(now.getDate()).padStart(2, '0');
@@ -313,14 +301,12 @@
       return `${dd}-${mm}-${yyyy}`;
     }
 
-    // Helper: datumtekst naar sorteersleutel YYYYMMDD
     function dateToSortKey(dateStr) {
       const parts = dateStr.split('-');
       if (parts.length !== 3) return 0;
       return parseInt(`${parts[2]}${parts[1]}${parts[0]}`, 10);
     }
 
-    // Helper: korte Nederlandse dagnotatie bijv. "Zo 13-12"
     function formatDayLabel(dateStr) {
       const parts = dateStr.split('-');
       if (parts.length !== 3) return dateStr;
@@ -330,7 +316,6 @@
       return `${dayName} ${parts[0]}-${parts[1]}`;
     }
 
-    // Helper: tijdstring ("1:07,26" of "1:07.26" of "67,26") omzetten naar seconden
     function parseLapTimeToSeconds(str) {
       if (!str) return null;
       const clean = str.trim().replace(',', '.');
@@ -346,7 +331,6 @@
       }
     }
 
-    // Helper: seconden terug naar "1:07,26"
     function formatSecondsToLapTime(sec) {
       if (sec === null || sec === undefined || isNaN(sec) || !isFinite(sec)) return '-';
       const mins = Math.floor(sec / 60);
@@ -355,14 +339,10 @@
       return mins > 0 ? `${mins}:${paddedRem}` : `${paddedRem}s`;
     }
 
-    // =========================================================================
-    // PARSER VOOR VAN DER ENDE HEATS.TXT
-    // =========================================================================
     function parseVanDerEndeText(rawText) {
       const entries = [];
       if (!rawText || !rawText.trim()) return entries;
 
-      // Normaliseer kopregels over heel het bestand heen (ook als er geen '---' tussen heats/dagen staat)
       const normalizedAll = rawText
         .replace(/(\d{2}:\d{2})\s*\n+\s*-\s*\n+\s*(Heat\s*\d+)/gi, '$1 - $2')
         .replace(/(\d{2}-\d{2}-\d{4})\s*\|\s*\n+\s*(\d{2}:\d{2})/gi, '$1 | $2');
@@ -378,7 +358,6 @@
         const line = lines[i].trim();
         if (!line || /^---+$/.test(line)) continue;
 
-        // 1. Check op datum + optionele tijd + optionele heat: bijv. "11-12-2026 | 14:30 - Heat 18" of losse datum "11-12-2026"
         const headerMatch = line.match(/^(\d{2}-\d{2}-\d{4})(?:\s*\|\s*(\d{2}:\d{2}))?(?:\s*-\s*Heat\s*(\d+))?/i);
         if (headerMatch) {
           currentDate = headerMatch[1];
@@ -387,24 +366,20 @@
           continue;
         }
 
-        // 2. Check op losse HEAT-kopregel: bijv. "HEAT 5" of "- Heat 5"
         const heatOnlyMatch = line.match(/^(?:-\s*)?HEAT\s*(\d+)$/i);
         if (heatOnlyMatch) {
           currentHeat = `Heat ${heatOnlyMatch[1]}`;
           continue;
         }
 
-        // 3. Check op Nederlandse dagnaam + tijd regel: bijv. "vrijdag 11 december 14:30"
         const dayTimeMatch = line.match(/^[a-z]+\s+\d{1,2}\s+[a-z]+\s+(\d{2}:\d{2})$/i);
         if (dayTimeMatch) {
           currentTime = dayTimeMatch[1];
           continue;
         }
 
-        // Sla tabelkoppen en navigatietekst over
         if (/^(POS|Ga terug|Download)/i.test(line)) continue;
 
-        // 4. Parse uitslagrij: POS \t # (Kart) \t Coureur \t Snelste \t Ronde 1 ... Ronde 25
         const cols = line.includes('\t')
           ? line.split('\t').map(c => c.trim())
           : line.split(/\s{2,}/).map(c => c.trim());
@@ -456,9 +431,6 @@
       return entries;
     }
 
-    // =========================================================================
-    // DATA LADEN VANAF GITHUB (PRIMAIR REST API ZONDER CACHE, MET RAW FALLBACK)
-    // =========================================================================
     function getGitHubApiUrl(owner, repoName) {
       const cleanOwner = (owner || DEFAULT_OWNER).trim();
       const cleanRepo = (repoName || DEFAULT_REPO_NAME).trim();
@@ -490,7 +462,6 @@
       try {
         let text = null;
 
-        // 1. Primaire poging via GitHub REST API (geen 5-minuten CDN-cache)
         try {
           const apiRes = await fetch(apiUrl, {
             headers: { 'Accept': 'application/vnd.github.v3.raw' },
@@ -498,19 +469,16 @@
           });
           if (apiRes.ok) {
             text = await apiRes.text();
-          } else {
-            console.warn(`GitHub API status ${apiRes.status}, schakel over naar raw fallback...`);
           }
         } catch (apiErr) {
           console.warn('GitHub API netwerkfout, schakel over naar raw fallback...', apiErr);
         }
 
-        // 2. Automatische fallback naar raw.githubusercontent.com
         if (!text) {
           const rawRes = await fetch(fallbackUrl, { cache: 'no-store' });
           if (!rawRes.ok) {
             throw new Error(rawRes.status === 404
-              ? 'Bestand heats.txt nog niet gevonden (404). Controleer of de repository openbaar is en Update KartData gedraaid heeft.'
+              ? 'Bestand heats.txt nog niet gevonden (404).'
               : `Serverfout (${rawRes.status}) bij ophalen van GitHub.`);
           }
           text = await rawRes.text();
@@ -522,7 +490,6 @@
           throw new Error('heats.txt is nog leeg of bevat geen herkende heat-uitslagen.');
         }
 
-        // Sla succesvolle data lokaal op als backup
         localStorage.setItem('kartcheck_cached_raw', text);
         const nowTime = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
         localStorage.setItem('kartcheck_last_sync', nowTime);
@@ -531,7 +498,6 @@
         subtitle.textContent = `Bijgewerkt om ${nowTime} • ${parsed.length} ritten • ${appState.availableDates.length} ${appState.availableDates.length === 1 ? 'dag' : 'dagen'}`;
         if (isManualRefresh) showToast(`Bijgewerkt: ${appState.availableDates.length} dagen geladen!`);
       } catch (err) {
-        console.warn('GitHub fetch fout:', err);
         const cached = localStorage.getItem('kartcheck_cached_raw');
         if (cached) {
           const parsedCached = parseVanDerEndeText(cached);
@@ -544,11 +510,7 @@
         }
 
         subtitle.textContent = 'Wachten op heats.txt';
-        showStateBox(
-          'warning',
-          'Nog geen online heats beschikbaar',
-          err.message
-        );
+        showStateBox('warning', 'Nog geen online heats beschikbaar', err.message);
       } finally {
         refreshIcon.classList.remove('animate-spin');
       }
@@ -556,12 +518,9 @@
 
     function applyParsedEntries(entries) {
       appState.entries = entries;
-
-      // Bepaal unieke datums en sorteer van nieuw naar oud
       const dateSet = new Set(entries.map(e => e.datum));
       appState.availableDates = [...dateSet].sort((a, b) => dateToSortKey(b) - dateToSortKey(a));
 
-      // Selecteer standaard de meest recente beschikbare dag in de lijst (tenzij de gekozen dag nog bestaat)
       if (appState.availableDates.length > 0) {
         if (appState.selectedDateMode !== 'ALL' && !appState.availableDates.includes(appState.selectedDateMode)) {
           appState.selectedDateMode = appState.availableDates[0];
@@ -576,9 +535,6 @@
       renderLeaderboard();
     }
 
-    // =========================================================================
-    // DAG-KIEZER RENDEREN
-    // =========================================================================
     function renderDaySelector() {
       const container = document.getElementById('daySelectorContainer');
       const badge = document.getElementById('selectedDayBadge');
@@ -591,8 +547,6 @@
       }
 
       let html = '';
-
-      // 1. Eerste knop: Alle dagen
       const activeAll = appState.selectedDateMode === 'ALL';
       html += `
         <button onclick="selectDateMode('ALL')"
@@ -605,7 +559,6 @@
         </button>
       `;
 
-      // 2. Individuele dag-knoppen gesorteerd van nieuw naar oud
       for (const dateStr of appState.availableDates) {
         const isToday = dateStr === todayStr;
         const isActive = appState.selectedDateMode === dateStr;
@@ -626,8 +579,6 @@
       }
 
       container.innerHTML = html;
-
-      // Rechts van 'SELECTEER DAG': toon totaal aantal beschikbare dagen
       const count = appState.availableDates.length;
       badge.textContent = `${count} ${count === 1 ? 'dag' : 'dagen'} beschikbaar`;
       badge.className = 'text-xs font-semibold text-emerald-400';
@@ -644,17 +595,14 @@
       document.querySelectorAll('.thresh-btn').forEach(btn => {
         const btnSec = parseFloat(btn.getAttribute('data-sec'));
         if (btnSec === sec) {
-          btn.className = 'thresh-btn py-2 px-2 rounded-xl text-xs font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
+          btn.className = 'thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
         } else {
-          btn.className = 'thresh-btn py-2 px-2 rounded-xl text-xs font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
+          btn.className = 'thresh-btn py-2 px-1.5 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
         }
       });
       renderLeaderboard();
     }
 
-    // =========================================================================
-    // RANGLIJST GROEPEREN & RENDEREN
-    // =========================================================================
     function renderLeaderboard() {
       const container = document.getElementById('leaderboardContainer');
       const statsBar = document.getElementById('statsBar');
@@ -664,13 +612,11 @@
 
       if (appState.entries.length === 0) return;
 
-      // Filter entries op geselecteerde dag
       const filteredByDate = appState.entries.filter(entry => {
         if (appState.selectedDateMode === 'ALL') return true;
         return entry.datum === appState.selectedDateMode;
       });
 
-      // Groepeer per kartnummer
       const kartMap = new Map();
       for (const entry of filteredByDate) {
         if (!kartMap.has(entry.kartNummer)) {
@@ -688,13 +634,11 @@
         k.runs.push(entry);
         k.uniqueHeatKeys.add(`${entry.datum}_${entry.tijdstip}_${entry.heat}`);
 
-        // Beste tijd ooit in deze selectie + bijbehorende heat & datum
         if (entry.snelsteSec < k.bestSec) {
           k.bestSec = entry.snelsteSec;
           k.bestHeatInfo = `${formatDayLabel(entry.datum)} • ${entry.heat}`;
         }
 
-        // Verzamel alle individuele rondetijden uit deze rit voor Top-3 gemiddelde & snelle rondes teller
         for (const lapSec of entry.laps) {
           k.allLapTimes.push(lapSec);
           if (lapSec < appState.thresholdSec) {
@@ -703,7 +647,6 @@
         }
       }
 
-      // Bereken statistieken per kart (incl. gemiddelde van de top 3 snelste rondes)
       let karts = [...kartMap.values()].map(k => {
         const sortedLaps = [...k.allLapTimes].sort((a, b) => a - b);
         const top3 = sortedLaps.slice(0, 3);
@@ -718,7 +661,7 @@
         };
       });
 
-      // Filter op tijdslimiet & zoekopdracht
+      // Filter langzame ritten/karts weg op basis van gekozen maximale rondetijd
       if (appState.thresholdSec < 900) {
         karts = karts.filter(k => k.bestSec < appState.thresholdSec);
       }
@@ -727,7 +670,6 @@
         karts = karts.filter(k => k.kartNummer.includes(searchQuery));
       }
 
-      // Sorteren
       karts.sort((a, b) => {
         if (sortMode === 'fastCount') {
           return b.fastLapsCount - a.fastLapsCount || a.bestSec - b.bestSec;
@@ -738,10 +680,9 @@
         if (sortMode === 'kartNum') {
           return parseInt(a.kartNummer, 10) - parseInt(b.kartNummer, 10);
         }
-        return a.bestSec - b.bestSec; // 'best'
+        return a.bestSec - b.bestSec;
       });
 
-      // Toon lege melding als niets voldoet aan filter
       if (karts.length === 0) {
         statsBar.classList.add('hidden');
         container.innerHTML = '';
@@ -762,7 +703,6 @@
       const activeDayLabel = appState.selectedDateMode === 'ALL' ? 'alle dagen' : formatDayLabel(appState.selectedDateMode);
       summaryText.innerHTML = `<strong class="text-white">${karts.length}</strong> snelle karts op <strong class="text-white">${activeDayLabel}</strong> (${filteredByDate.length} ritten)`;
 
-      // Render elke kartkaart
       container.innerHTML = karts.map((k, idx) => {
         const rank = idx + 1;
         const isExpanded = appState.expandedKarts.has(k.kartNummer);
@@ -780,17 +720,14 @@
           <div class="bg-track-900/95 border ${rank === 1 ? 'border-amber-500/40' : 'border-slate-800'} rounded-2xl overflow-hidden transition hover:border-slate-700">
             <button onclick="toggleKartExpand('${k.kartNummer}')" class="w-full p-3.5 flex items-center justify-between gap-3 text-left">
               <div class="flex items-center gap-3 min-w-0">
-                <!-- Positie -->
                 <span class="w-7 h-7 rounded-lg text-xs flex items-center justify-center shrink-0 ${rankBadgeStyle}">
                   ${rank}
                 </span>
 
-                <!-- Kartnummer Badge -->
                 <div class="px-3 py-1.5 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-slate-700 shrink-0">
                   <span class="text-xs text-slate-400 font-bold">#</span><span class="font-mono font-black text-lg text-white">${k.kartNummer}</span>
                 </div>
 
-                <!-- Sub-info -->
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2 py-0.5 rounded-md">
@@ -806,7 +743,6 @@
                 </div>
               </div>
 
-              <!-- Beste Tijd Rechts -->
               <div class="flex items-center gap-2.5 shrink-0">
                 <div class="text-right">
                   <div class="font-mono font-extrabold text-base sm:text-lg text-white tracking-tight">
@@ -820,7 +756,6 @@
               </div>
             </button>
 
-            <!-- Uitklapbare Heats van deze kart -->
             ${isExpanded ? `
               <div class="border-t border-slate-800/80 bg-track-950/60 px-3.5 py-2.5 space-y-1.5">
                 <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Gereden heats met kart #${k.kartNummer}</div>
@@ -858,9 +793,6 @@
       renderLeaderboard();
     }
 
-    // =========================================================================
-    // UI HELPERS & MODALS
-    // =========================================================================
     function showStateBox(type, title, message) {
       const box = document.getElementById('stateContainer');
       const actions = document.getElementById('stateActions');
@@ -971,7 +903,6 @@
       }[m]));
     }
 
-    // Start automatisch bij laden van de pagina
     window.addEventListener('DOMContentLoaded', () => {
       fetchFromGitHub(false);
     });
