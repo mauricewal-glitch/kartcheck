@@ -1,26 +1,31 @@
 function matchesKartFilter(kartNumStr, rawFilter) {
-  const query = String(rawFilter || '').trim().toLowerCase();
-  if (!query) return true;
+  const raw = String(rawFilter || '').trim().toLowerCase();
+  if (!raw) return true;
 
   const numMatch = String(kartNumStr || '').match(/\d+/);
   if (!numMatch) return false;
   const kartNum = parseInt(numMatch[0], 10);
 
-  // Expliciete range-herkenning: bijv. "0 tm 35", "0 t/m 35", "0 - 35", "0 tot 35"
-  const rangeMatch = query.match(/(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)/i);
-  if (rangeMatch) {
-    const start = parseInt(rangeMatch[1], 10);
-    const end = parseInt(rangeMatch[2], 10);
-    const minVal = Math.min(start, end);
-    const maxVal = Math.max(start, end);
-    return kartNum >= minVal && kartNum <= maxVal;
+  // Volledige range: bijv. "0 tm 35", "0-35", "100 - 108"
+  const fullRangeMatch = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)$/i);
+  if (fullRangeMatch) {
+    const start = parseInt(fullRangeMatch[1], 10);
+    const end = parseInt(fullRangeMatch[2], 10);
+    return kartNum >= Math.min(start, end) && kartNum <= Math.max(start, end);
   }
 
-  // Enkel nummer: bijv. "23" of "108"
-  const singleMatch = query.match(/^#?\s*(\d+)$/);
+  // Nog aan het typen van een range (bijv. "0 -" of "0 tm"): toon alvast karts vanaf dat startgetal
+  const partialRangeMatch = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
+  if (partialRangeMatch) {
+    const start = parseInt(partialRangeMatch[1], 10);
+    return kartNum >= start;
+  }
+
+  // Enkel nummer
+  const singleMatch = raw.match(/^#?\s*(\d+)$/);
   if (singleMatch) {
     return kartNum === parseInt(singleMatch[1], 10);
   }
 
-  return String(kartNumStr || '').toLowerCase().includes(query);
+  return String(kartNumStr || '').toLowerCase().includes(raw);
 }
