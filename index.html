@@ -114,9 +114,13 @@
 
     <!-- Filters & Zoeken -->
     <section class="grid grid-cols-1 sm:grid-cols-12 gap-3">
-      <!-- Maximale rondetijd knoppen -->
-      <div class="sm:col-span-5 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Maximale rondetijd</span>
+      <!-- Maximale rondetijd knoppen + eigen invoer -->
+      <div class="sm:col-span-5 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Maximale rondetijd</span>
+          <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()" onchange="handleCustomMaxTime()"
+            class="w-24 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
+        </div>
         <div class="grid grid-cols-4 gap-1" id="thresholdButtons">
           <button onclick="setThreshold(70.00)" data-sec="70" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">&lt; 1:10,00</button>
           <button onclick="setThreshold(68.00)" data-sec="68" class="thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&lt; 1:08,00</button>
@@ -125,9 +129,13 @@
         </div>
       </div>
 
-      <!-- Minimale rondetijd knoppen (kinderkarts wegfilteren) -->
-      <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Minimale tijd (Kinderkarts)</span>
+      <!-- Minimale rondetijd knoppen + eigen invoer (kinderkarts wegfilteren) -->
+      <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Min tijd</span>
+          <input id="minTimeInput" type="text" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
+            class="w-24 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
+        </div>
         <div class="grid grid-cols-3 gap-1" id="minThresholdButtons">
           <button onclick="setMinThreshold(0)" data-min-sec="0" class="min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20">Geen</button>
           <button onclick="setMinThreshold(63.00)" data-min-sec="63" class="min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700">&ge; 1:03,00</button>
@@ -135,11 +143,12 @@
         </div>
       </div>
 
-      <!-- Zoek op Kartnummer -->
+      <!-- Zoek op Kartnummer of Range -->
       <div class="sm:col-span-3 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between">
-        <label for="kartSearchInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Zoek kart #</label>
+        <label for="kartSearchInput" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 mb-2">Kart # of range</label>
         <div class="relative">
-          <input id="kartSearchInput" type="text" inputmode="numeric" placeholder="Bijv. 106..." oninput="renderLeaderboard()"
+          <input id="kartSearchInput" type="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+            placeholder="Bijv. 0 tm 35" oninput="renderLeaderboard()" onchange="renderLeaderboard()"
             class="w-full bg-track-950 border border-slate-700 rounded-xl pl-9 pr-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
           <svg class="w-4 h-4 text-slate-500 absolute left-3 top-2.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -353,6 +362,38 @@
       const rem = (sec % 60).toFixed(2).replace('.', ',');
       const paddedRem = parseFloat(sec % 60) < 10 ? `0${rem}` : rem;
       return mins > 0 ? `${mins}:${paddedRem}` : `${paddedRem}s`;
+    }
+
+    function matchesKartFilter(kartNumStr, rawFilter) {
+      const query = String(rawFilter || '').trim().toLowerCase();
+      if (!query) return true;
+
+      const numMatch = String(kartNumStr || '').match(/\d+/);
+      if (!numMatch) return false;
+      const kartNum = parseInt(numMatch[0], 10);
+
+      // Volledige range: bijv. "0 tm 35", "0 t/m 35", "0 - 35", "100-108", "0 tot 35"
+      const fullRangeMatch = query.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)$/i);
+      if (fullRangeMatch) {
+        const start = parseInt(fullRangeMatch[1], 10);
+        const end = parseInt(fullRangeMatch[2], 10);
+        return kartNum >= Math.min(start, end) && kartNum <= Math.max(start, end);
+      }
+
+      // Nog aan het typen van een range (bijv. "0 -" of "0 tm"): toon alvast karts vanaf dat startgetal
+      const partialRangeMatch = query.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
+      if (partialRangeMatch) {
+        const start = parseInt(partialRangeMatch[1], 10);
+        return kartNum >= start;
+      }
+
+      // Enkel nummer: bijv. "23" of "108"
+      const singleMatch = query.match(/^#?\s*(\d+)$/);
+      if (singleMatch) {
+        return kartNum === parseInt(singleMatch[1], 10);
+      }
+
+      return String(kartNumStr || '').toLowerCase().includes(query);
     }
 
     // =========================================================================
@@ -665,30 +706,74 @@
       renderLeaderboard();
     }
 
-    function setThreshold(sec) {
-      appState.thresholdSec = sec;
+    function updateThresholdButtons(activeSec) {
       document.querySelectorAll('.thresh-btn').forEach(btn => {
         const btnSec = parseFloat(btn.getAttribute('data-sec'));
-        if (btnSec === sec) {
+        if (activeSec !== null && btnSec === activeSec) {
           btn.className = 'thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
         } else {
           btn.className = 'thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
         }
       });
+    }
+
+    function setThreshold(sec) {
+      appState.thresholdSec = sec;
+      const maxInput = document.getElementById('maxTimeInput');
+      if (maxInput) maxInput.value = '';
+      updateThresholdButtons(sec);
       renderLeaderboard();
     }
 
-    function setMinThreshold(sec) {
-      appState.minThresholdSec = sec;
+    function handleCustomMaxTime() {
+      const val = document.getElementById('maxTimeInput').value.trim();
+      if (!val) {
+        appState.thresholdSec = 999;
+        updateThresholdButtons(999);
+        renderLeaderboard();
+        return;
+      }
+      const parsed = parseLapTimeToSeconds(val);
+      if (parsed !== null && parsed > 0) {
+        appState.thresholdSec = parsed;
+        updateThresholdButtons(null);
+        renderLeaderboard();
+      }
+    }
+
+    function updateMinThresholdButtons(activeSec) {
       document.querySelectorAll('.min-thresh-btn').forEach(btn => {
         const btnSec = parseFloat(btn.getAttribute('data-min-sec'));
-        if (btnSec === sec) {
+        if (activeSec !== null && btnSec === activeSec) {
           btn.className = 'min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-racing-red text-white shadow-md shadow-racing-red/20';
         } else {
           btn.className = 'min-thresh-btn py-2 px-1 rounded-xl text-[11px] font-mono font-bold transition bg-track-800 text-slate-300 hover:bg-track-700';
         }
       });
+    }
+
+    function setMinThreshold(sec) {
+      appState.minThresholdSec = sec;
+      const minInput = document.getElementById('minTimeInput');
+      if (minInput) minInput.value = '';
+      updateMinThresholdButtons(sec);
       renderLeaderboard();
+    }
+
+    function handleCustomMinTime() {
+      const val = document.getElementById('minTimeInput').value.trim();
+      if (!val) {
+        appState.minThresholdSec = 0;
+        updateMinThresholdButtons(0);
+        renderLeaderboard();
+        return;
+      }
+      const parsed = parseLapTimeToSeconds(val);
+      if (parsed !== null && parsed >= 0) {
+        appState.minThresholdSec = parsed;
+        updateMinThresholdButtons(null);
+        renderLeaderboard();
+      }
     }
 
     function isLapWithinRange(lapSec) {
@@ -780,7 +865,7 @@
       }
 
       if (searchQuery) {
-        karts = karts.filter(k => k.kartNummer.includes(searchQuery));
+        karts = karts.filter(k => matchesKartFilter(k.kartNummer, searchQuery));
       }
 
       karts.sort((a, b) => {
@@ -802,7 +887,7 @@
         showStateBox(
           'empty',
           'Geen karts gevonden binnen deze selectie',
-          `Geen karts gevonden binnen de gekozen rondetijdgrenzen op deze selectie. Pas de filters of dag aan.`
+          `Geen karts gevonden binnen de gekozen rondetijdgrenzen en kartfilter op deze selectie. Pas de filters of dag aan.`
         );
         document.getElementById('stateActions').classList.add('hidden');
         return;
