@@ -10,7 +10,6 @@ const fs = require('fs');
   const out = [];
   let currentMonthOffset = 0;
 
-  // Loop van gisteren (i=1) t/m 14 dagen terug (2 weken, zonder vandaag)
   for (let i = 1; i <= 14; i++) {
     const now = new Date();
     const d = new Date();
@@ -42,7 +41,7 @@ const fs = require('fs');
 
     if (!(await dayCell.isVisible().catch(() => false))) continue;
     await dayCell.click({ force: true });
-    await page.waitForTimeout(2000);
+    await page.waitForTimeout(2200);
 
     const heatLabels = await page.evaluate(() => {
       return [...document.querySelectorAll('a,button,tr,div,span')]
@@ -50,18 +49,22 @@ const fs = require('fs');
         .filter(t => /^\d{2}:\d{2}\s*-\s*Heat\s*\d+$/i.test(t));
     });
 
-    for (const label of [...new Set(heatLabels)]) {
+    const uniqueLabels = [...new Set(heatLabels)];
+    console.log(`${datumStr}: ${uniqueLabels.length} heats gevonden`, uniqueLabels);
+
+    for (const label of uniqueLabels) {
       const heatNumMatch = label.match(/Heat\s*(\d+)/i);
       const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
-      const heatEl = page.locator('a,button,tr,div')
-        .filter({ hasText: new RegExp(`Heat\\s*${expectedHeat}\\b`, 'i') })
+      const heatEl = page.locator('a,button,tr,div,span')
+        .filter({ hasText: label })
         .last();
 
       if (!(await heatEl.isVisible().catch(() => false))) continue;
 
+      await heatEl.scrollIntoViewIfNeeded().catch(() => {});
       await heatEl.click({ force: true });
-      await page.waitForTimeout(2000);
+      await page.waitForTimeout(2200);
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText;
@@ -76,7 +79,7 @@ const fs = require('fs');
       const terug = page.locator('text=Ga terug').first();
       if (await terug.isVisible().catch(() => false)) {
         await terug.click();
-        await page.waitForTimeout(1200);
+        await page.waitForTimeout(1500);
       }
     }
   }
@@ -85,8 +88,6 @@ const fs = require('fs');
 
   if (out.length > 0) {
     fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
-  } else {
-    console.warn('Geen heats gevonden; bestaande heats.txt wordt niet overschreven.');
   }
 
   console.log('Opgeslagen unieke heats (14 dagen, zonder vandaag):', out.length);
