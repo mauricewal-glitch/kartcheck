@@ -107,6 +107,7 @@ const fs = require('fs');
       }
 
       await page.waitForTimeout(900);
+      const currentUrl = page.url();
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText;
@@ -118,7 +119,7 @@ const fs = require('fs');
         const key = `${datumStr}|${label}`;
         if (!seenBlocks.has(key)) {
           seenBlocks.add(key);
-          out.push(`${datumStr} | ${label}\n${bodyText}`);
+          out.push(`${datumStr} | ${label}\nURL: ${currentUrl}\n${bodyText}`);
         }
       }
 
