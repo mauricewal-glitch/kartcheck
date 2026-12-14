@@ -1,7 +1,7 @@
 name: Update KartData
 on:
   schedule:
-    - cron: '0 6 * * *'
+    - cron: '23 5 * * *' # Draait rond 06:23 Nederlandse tijd (wintertijd)
   workflow_dispatch:
 permissions:
   contents: write
