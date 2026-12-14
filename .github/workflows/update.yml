@@ -21,5 +21,10 @@ jobs:
           git add heats.txt
           if ! git diff --staged --quiet; then
             git commit -m "Update heats"
+            git pull --rebase origin main || {
+              git checkout --theirs heats.txt
+              git add heats.txt
+              git rebase --continue
+            }
             git push
           fi
