@@ -80,11 +80,6 @@
             <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
           </svg>
         </button>
-        <button onclick="openModal('pasteModal')" title="Plak of upload tekstbestand" class="p-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700/70 transition active:scale-95">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-          </svg>
-        </button>
         <button onclick="openModal('settingsModal')" title="Instellingen &amp; Voorsteltijden" class="p-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700/70 transition active:scale-95">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
@@ -189,9 +184,6 @@
         <button onclick="fetchFromGitHub(true)" class="px-4 py-2.5 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-sm font-bold shadow-lg shadow-racing-red/20 transition">
           Opnieuw proberen
         </button>
-        <button onclick="openModal('pasteModal')" class="px-4 py-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-200 border border-slate-700 text-sm font-semibold transition">
-          Plak tekst handmatig
-        </button>
       </div>
     </div>
 
@@ -206,7 +198,7 @@
     </div>
   </div>
 
-  <!-- Modal: Instellingen, Voorsteltijden & GitHub Koppeling -->
+  <!-- Modal: Instellingen & Voorsteltijden -->
   <div id="settingsModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto">
       <div class="flex items-center justify-between">
@@ -248,25 +240,6 @@
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
           </div>
         </div>
-
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">GitHub Gebruikersnaam</label>
-            <input id="ownerInput" type="text" placeholder="mauricewal-glitch"
-              class="w-full bg-track-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-racing-red" />
-          </div>
-          <div>
-            <label class="block text-xs font-bold uppercase tracking-wider text-slate-400 mb-1.5">Repository Naam</label>
-            <input id="repoNameInput" type="text" placeholder="kartcheck"
-              class="w-full bg-track-950 border border-slate-700 rounded-xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-racing-red" />
-          </div>
-        </div>
-        <p class="text-xs text-slate-400">De app laadt <code class="text-slate-300">heats.txt</code> direct via de GitHub API.</p>
-
-        <div class="bg-track-950/80 border border-slate-800 rounded-xl p-3 text-xs text-slate-400 space-y-1">
-          <div class="font-semibold text-slate-300">Primaire API-bron:</div>
-          <div id="previewApiUrl" class="font-mono break-all text-[11px] text-emerald-400"></div>
-        </div>
       </div>
 
       <div class="flex items-center gap-2 pt-2">
@@ -274,71 +247,20 @@
           Standaard
         </button>
         <button onclick="saveSettings()" class="flex-1 py-2.5 px-4 rounded-xl bg-racing-red hover:bg-racing-dark text-white font-bold text-sm shadow-lg shadow-racing-red/20 transition">
-          Opslaan &amp; Verversen
+          Opslaan
         </button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Modal: Handmatig Plakken / Uploaden -->
-  <div id="pasteModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-lg w-full p-5 space-y-4 shadow-2xl">
-      <div class="flex items-center justify-between">
-        <h3 class="font-bold text-lg text-white">Heat-data plakken of uploaden</h3>
-        <button onclick="closeModal('pasteModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-track-800">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
-        </button>
-      </div>
-
-      <div class="flex items-center justify-between gap-2 bg-track-950/70 border border-slate-800 rounded-xl p-3">
-        <span class="text-xs text-slate-300">Kies een <code class="text-emerald-400">.txt</code> bestand van je apparaat:</span>
-        <label class="cursor-pointer px-3 py-1.5 rounded-lg bg-track-800 hover:bg-track-700 text-xs font-semibold text-white border border-slate-700 transition">
-          Bestand kiezen
-          <input type="file" accept=".txt,text/plain" onchange="handleFileUpload(event)" class="hidden" />
-        </label>
-      </div>
-
-      <textarea id="manualTextArea" rows="6" placeholder="Plak hier de regels (bijv. 12-12-2026 | 14:30 - Heat 18 ...)"
-        class="w-full bg-track-950 border border-slate-700 rounded-xl p-3 text-xs font-mono text-slate-200 placeholder-slate-600 focus:outline-none focus:border-racing-red"></textarea>
-
-      <div class="flex items-center justify-between gap-2">
-        <button onclick="clearStoredData()" class="px-3.5 py-2.5 rounded-xl bg-track-800 hover:bg-red-950/60 text-red-300 border border-red-900/40 text-xs font-semibold transition">
-          Opgeslagen data wissen
-        </button>
-        <div class="flex items-center gap-2">
-          <button onclick="closeModal('pasteModal')" class="px-4 py-2.5 rounded-xl bg-track-800 hover:bg-track-700 text-slate-300 text-sm font-semibold">
-            Annuleren
-          </button>
-          <button onclick="processManualText()" class="px-5 py-2.5 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-sm font-bold shadow-lg shadow-racing-red/20">
-            Analyseren
-          </button>
-        </div>
       </div>
     </div>
   </div>
 
   <script>
-    const DEFAULT_OWNER = 'mauricewal-glitch';
-    const DEFAULT_REPO_NAME = 'kartcheck';
+    const GITHUB_OWNER = 'mauricewal-glitch';
+    const GITHUB_REPO = 'kartcheck';
     const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
     const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
 
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
-
-    function getInitialRepoConfig() {
-      const savedOwner = localStorage.getItem('kartcheck_owner');
-      const savedRepoName = localStorage.getItem('kartcheck_reponame');
-      if (savedOwner && savedRepoName) {
-        return { owner: savedOwner, repoName: savedRepoName };
-      }
-      const legacyRepo = localStorage.getItem('kartcheck_repo');
-      if (legacyRepo && legacyRepo.includes('/')) {
-        const parts = legacyRepo.replace(/^https?:\/\/github\.com\//i, '').split('/');
-        return { owner: parts[0] || DEFAULT_OWNER, repoName: parts[1] || DEFAULT_REPO_NAME };
-      }
-      return { owner: DEFAULT_OWNER, repoName: DEFAULT_REPO_NAME };
-    }
 
     function getInitialPresets() {
       try {
@@ -360,12 +282,9 @@
       }
     }
 
-    const initialConfig = getInitialRepoConfig();
     const initialPresets = getInitialPresets();
 
     let appState = {
-      owner: initialConfig.owner,
-      repoName: initialConfig.repoName,
       entries: [],
       availableDates: [],
       selectedDateMode: 'ALL',
@@ -665,16 +584,12 @@
       return entries;
     }
 
-    function getGitHubApiUrl(owner, repoName) {
-      const cleanOwner = (owner || DEFAULT_OWNER).trim();
-      const cleanRepo = (repoName || DEFAULT_REPO_NAME).trim();
-      return `https://api.github.com/repos/${cleanOwner}/${cleanRepo}/contents/heats.txt?ref=main&t=${Date.now()}`;
+    function getGitHubApiUrl() {
+      return `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/heats.txt?ref=main&t=${Date.now()}`;
     }
 
-    function getRawFallbackUrl(owner, repoName) {
-      const cleanOwner = (owner || DEFAULT_OWNER).trim();
-      const cleanRepo = (repoName || DEFAULT_REPO_NAME).trim();
-      return `https://raw.githubusercontent.com/${cleanOwner}/${cleanRepo}/main/heats.txt?t=${Date.now()}`;
+    function getRawFallbackUrl() {
+      return `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/heats.txt?t=${Date.now()}`;
     }
 
     async function fetchFromGitHub(isManualRefresh = false) {
@@ -686,12 +601,12 @@
         showStateBox(
           'loading',
           'Gegevens ophalen van GitHub...',
-          `Direct laden uit ${appState.owner}/${appState.repoName}...`
+          `Direct laden uit ${GITHUB_OWNER}/${GITHUB_REPO}...`
         );
       }
 
-      const apiUrl = getGitHubApiUrl(appState.owner, appState.repoName);
-      const fallbackUrl = getRawFallbackUrl(appState.owner, appState.repoName);
+      const apiUrl = getGitHubApiUrl();
+      const fallbackUrl = getRawFallbackUrl();
 
       try {
         let text = null;
@@ -1188,11 +1103,6 @@
 
     function openModal(id) {
       if (id === 'settingsModal') {
-        const ownerInput = document.getElementById('ownerInput');
-        const repoNameInput = document.getElementById('repoNameInput');
-        ownerInput.value = appState.owner;
-        repoNameInput.value = appState.repoName;
-
         document.getElementById('presetMax1Input').value = formatPresetShort(appState.maxPresets[0]);
         document.getElementById('presetMax2Input').value = formatPresetShort(appState.maxPresets[1]);
         document.getElementById('presetMax3Input').value = formatPresetShort(appState.maxPresets[2]);
@@ -1200,14 +1110,6 @@
         document.getElementById('presetMin1Input').value = formatPresetShort(appState.minPresets[0]);
         document.getElementById('presetMin2Input').value = formatPresetShort(appState.minPresets[1]);
         document.getElementById('presetMin3Input').value = formatPresetShort(appState.minPresets[2]);
-
-        const updatePreview = () => {
-          document.getElementById('previewApiUrl').textContent =
-            `https://api.github.com/repos/${ownerInput.value.trim() || DEFAULT_OWNER}/${repoNameInput.value.trim() || DEFAULT_REPO_NAME}/contents/heats.txt?ref=main`;
-        };
-        updatePreview();
-        ownerInput.oninput = updatePreview;
-        repoNameInput.oninput = updatePreview;
       }
       document.getElementById(id).classList.remove('hidden');
     }
@@ -1217,9 +1119,6 @@
     }
 
     function saveSettings() {
-      const ownerVal = document.getElementById('ownerInput').value.trim() || DEFAULT_OWNER;
-      const repoVal = document.getElementById('repoNameInput').value.trim() || DEFAULT_REPO_NAME;
-
       const parsedMax = [
         parseLapTimeToSeconds(document.getElementById('presetMax1Input').value),
         parseLapTimeToSeconds(document.getElementById('presetMax2Input').value),
@@ -1234,13 +1133,9 @@
       const newMaxPresets = parsedMax.map((v, i) => (v !== null && v > 0 ? v : DEFAULT_MAX_PRESETS[i]));
       const newMinPresets = parsedMin.map((v, i) => (v !== null && v >= 0 ? v : DEFAULT_MIN_PRESETS[i]));
 
-      appState.owner = ownerVal;
-      appState.repoName = repoVal;
       appState.maxPresets = newMaxPresets;
       appState.minPresets = newMinPresets;
 
-      localStorage.setItem('kartcheck_owner', ownerVal);
-      localStorage.setItem('kartcheck_reponame', repoVal);
       localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
         maxPresets: newMaxPresets,
         minPresets: newMinPresets
@@ -1249,73 +1144,28 @@
       renderPresetButtons();
       closeModal('settingsModal');
       renderLeaderboard();
-      fetchFromGitHub(true);
+      showToast('Voorsteltijden opgeslagen');
     }
 
     function resetSettings() {
-      appState.owner = DEFAULT_OWNER;
-      appState.repoName = DEFAULT_REPO_NAME;
       appState.maxPresets = [...DEFAULT_MAX_PRESETS];
       appState.minPresets = [...DEFAULT_MIN_PRESETS];
 
-      localStorage.setItem('kartcheck_owner', DEFAULT_OWNER);
-      localStorage.setItem('kartcheck_reponame', DEFAULT_REPO_NAME);
       localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
         maxPresets: [...DEFAULT_MAX_PRESETS],
         minPresets: [...DEFAULT_MIN_PRESETS]
       }));
 
-      document.getElementById('ownerInput').value = DEFAULT_OWNER;
-      document.getElementById('repoNameInput').value = DEFAULT_REPO_NAME;
       document.getElementById('presetMax1Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[0]);
       document.getElementById('presetMax2Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[1]);
       document.getElementById('presetMax3Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[2]);
       document.getElementById('presetMin1Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[0]);
       document.getElementById('presetMin2Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[1]);
       document.getElementById('presetMin3Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[2]);
-      document.getElementById('previewApiUrl').textContent =
-        `https://api.github.com/repos/${DEFAULT_OWNER}/${DEFAULT_REPO_NAME}/contents/heats.txt?ref=main`;
 
       renderPresetButtons();
       renderLeaderboard();
-      showToast('Standaard instellingen en voorsteltijden hersteld');
-    }
-
-    function clearStoredData() {
-      localStorage.removeItem('kartcheck_cached_raw');
-      localStorage.removeItem('kartcheck_last_sync');
-      document.getElementById('manualTextArea').value = '';
-      appState.entries = [];
-      appState.availableDates = [];
-      closeModal('pasteModal');
-      showToast('Opgeslagen data gewist — opnieuw ophalen...');
-      fetchFromGitHub(false);
-    }
-
-    function handleFileUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (e) => {
-        document.getElementById('manualTextArea').value = e.target.result;
-        processManualText();
-      };
-      reader.readAsText(file);
-    }
-
-    function processManualText() {
-      const raw = document.getElementById('manualTextArea').value;
-      const parsed = parseVanDerEndeText(raw);
-      if (parsed.length === 0) {
-        showToast('Geen geldige heats herkend in de tekst');
-        return;
-      }
-      localStorage.setItem('kartcheck_cached_raw', raw);
-      localStorage.setItem('kartcheck_last_sync', new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' }));
-      applyParsedEntries(parsed);
-      document.getElementById('statusSubtitle').textContent = `Handmatig geladen • ${parsed.length} ritten`;
-      closeModal('pasteModal');
-      showToast(`${parsed.length} ritten succesvol ingeladen!`);
+      showToast('Standaard voorsteltijden hersteld');
     }
 
     function showToast(msg) {
