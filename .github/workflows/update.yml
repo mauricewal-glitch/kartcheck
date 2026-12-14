@@ -1,7 +1,7 @@
 name: Update KartData
 on:
   schedule:
-    - cron: '17 11,23 * * *' # Draait rond 12:17 en 00:17 Nederlandse tijd (wintertijd)
+    - cron: '42 * * * *' # Elk uur op minuut 42
   workflow_dispatch:
 permissions:
   contents: write
@@ -13,11 +13,13 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
-      - run: npm install && npx playwright install chromium
+      - run: npm install && npx playwright install --with-deps chromium
       - run: node scrape.js
       - run: |
           git config user.name "KartBot"
-          git config user.email "bot@users.noreply.github.com"
+          git config user.email "bot@https://github.com"
           git add heats.txt
-          git diff --staged --quiet || git commit -m "Update heats"
-          git push
+          if ! git diff --staged --quiet; then
+            git commit -m "Update heats"
+            git push
+          fi
