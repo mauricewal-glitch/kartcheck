@@ -91,28 +91,49 @@
   </header>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-4">
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 py-4 space-y-3">
 
-    <!-- Dag-kiezer sectie -->
-    <section class="bg-track-900/90 border border-slate-800 rounded-2xl p-3.5 shadow-xl">
-      <div class="flex items-center justify-between mb-2.5">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-          <svg class="w-4 h-4 text-racing-red" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <!-- 1. Inklapbare Dag-kiezer sectie -->
+    <section class="bg-track-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <button type="button" onclick="toggleSection('days')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-track-800/40 transition">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+          <svg class="w-4 h-4 text-racing-red shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
           </svg>
-          Selecteer Dag
+          <span>Dagen</span>
+          <span id="daysSummaryPill" class="normal-case font-mono text-[11px] font-semibold text-slate-400">• Alle dagen</span>
         </span>
-        <span id="selectedDayBadge" class="text-xs font-medium text-emerald-400">Laden...</span>
-      </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <span id="selectedDayBadge" class="text-xs font-semibold text-emerald-400">Laden...</span>
+          <svg id="chevron-days" class="w-4 h-4 text-slate-400 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+          </svg>
+        </div>
+      </button>
 
-      <div id="daySelectorContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+      <div id="body-days" class="px-3.5 pb-3.5 pt-1 border-t border-slate-800/60">
+        <div id="daySelectorContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pt-1 pb-0.5"></div>
+      </div>
     </section>
 
-    <!-- Filters & Zoeken -->
-    <section class="space-y-3">
-      <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+    <!-- 2. Inklapbare Tijden sectie (Max tijd en Min tijd boven elkaar) -->
+    <section class="bg-track-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <button type="button" onclick="toggleSection('times')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-track-800/40 transition">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 min-w-0">
+          <svg class="w-4 h-4 text-racing-red shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+          <span>Tijden</span>
+          <span id="timesSummaryPill" class="normal-case font-mono text-[11px] font-semibold text-slate-400 truncate"></span>
+        </span>
+        <svg id="chevron-times" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="body-times" class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/60 space-y-3">
         <!-- Maximale rondetijd -->
-        <div class="sm:col-span-7 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div class="bg-track-950/60 border border-slate-800/90 rounded-xl p-3 flex flex-col gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Max tijd (ondergrens langzaam)</span>
             <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()" onchange="handleCustomMaxTime()"
@@ -121,50 +142,55 @@
           <div class="grid grid-cols-4 gap-1.5" id="thresholdButtons"></div>
         </div>
 
-        <!-- Kartnummer / Range + Uitsluitlijst -->
-        <div class="sm:col-span-5 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
-          <div class="flex items-center justify-between gap-1.5">
-            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kart range</span>
-            <div class="flex items-center gap-1">
-              <input id="kartMinInput" type="number" min="0" max="999" value="0" placeholder="Van" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
-                class="w-12 bg-track-950 border border-slate-700 rounded-lg px-1 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-              <span class="text-xs text-slate-500 font-bold">-</span>
-              <input id="kartMaxInput" type="number" min="0" max="999" value="35" placeholder="Tot" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
-                class="w-12 bg-track-950 border border-slate-700 rounded-lg px-1 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
-            </div>
+        <!-- Minimale rondetijd -->
+        <div class="bg-track-950/60 border border-slate-800/90 rounded-xl p-3 flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Min tijd (bovengrens te snel / kinderkarts)</span>
+            <input id="minTimeInput" type="text" value="1:06" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
+              class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
           </div>
-
-          <div class="flex items-center gap-1.5">
-            <div class="relative flex-1 min-w-0">
-              <input id="kartSearchInput" type="text" value="0 tm 35" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-                placeholder="Bijv. 0 tm 35 / 106" oninput="handleSearchInputChange()" onchange="handleSearchInputChange()"
-                class="w-full bg-track-950 border border-slate-700 rounded-xl pl-7 pr-2 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
-              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-              </svg>
-            </div>
-            <button onclick="openModal('excludeModal')" id="excludeListBtn" title="Selecteer uit te sluiten karts"
-              class="shrink-0 px-2.5 py-1.5 rounded-xl bg-track-800 hover:bg-track-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 transition active:scale-95">
-              <span>Uitsluiten</span>
-              <span id="excludeCountBadge" class="px-1.5 py-0.2 rounded-md bg-racing-red/20 text-racing-red font-mono text-[11px] font-bold">0</span>
-            </button>
-          </div>
+          <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons"></div>
         </div>
       </div>
+    </section>
 
-      <!-- Minimale rondetijd (kinderkarts / te snelle karts wegfilteren) -->
-      <div class="bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col gap-2">
-        <div class="flex items-center justify-between gap-2">
-          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Min tijd (bovengrens te snel / kinderkarts)</span>
-          <input id="minTimeInput" type="text" value="1:06" placeholder="Bijv. 1:03,00" oninput="handleCustomMinTime()" onchange="handleCustomMinTime()"
-            class="w-28 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right" />
+    <!-- 3. Inklapbare Kart selectie sectie -->
+    <section class="bg-track-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <button type="button" onclick="toggleSection('karts')" class="w-full px-3.5 py-3 flex items-center justify-between gap-2 text-left hover:bg-track-800/40 transition">
+        <span class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5 min-w-0">
+          <svg class="w-4 h-4 text-racing-red shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+          </svg>
+          <span>Kart selectie</span>
+          <span id="kartsSummaryPill" class="normal-case font-mono text-[11px] font-semibold text-slate-400 truncate"></span>
+        </span>
+        <svg id="chevron-karts" class="w-4 h-4 text-slate-400 transition-transform duration-200 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+        </svg>
+      </button>
+
+      <div id="body-karts" class="px-3.5 pb-3.5 pt-2 border-t border-slate-800/60">
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Range</span>
+            <input id="kartMinInput" type="number" min="0" max="999" value="0" placeholder="Van" oninput="renderLeaderboard()" onchange="renderLeaderboard()"
+              class="w-16 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+            <span class="text-xs text-slate-500 font-bold">-</span>
+            <input id="kartMaxInput" type="number" min="0" max="999" value="35" placeholder="Tot" oninput="renderLeaderboard()" onchange="renderLeaderboard()"
+              class="w-16 bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+          </div>
+
+          <button type="button" onclick="openModal('excludeModal')" id="excludeListBtn" title="Selecteer uit te sluiten karts"
+            class="px-3 py-1.5 rounded-xl bg-track-800 hover:bg-track-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 transition active:scale-95">
+            <span>Uitsluiten</span>
+            <span id="excludeCountBadge" class="px-1.5 py-0.5 rounded-md bg-racing-red/20 text-racing-red font-mono text-[11px] font-bold leading-none">0</span>
+          </button>
         </div>
-        <div class="grid grid-cols-4 gap-1.5" id="minThresholdButtons"></div>
       </div>
     </section>
 
     <!-- Sorteer-balk & Statistieken -->
-    <div id="statsBar" class="hidden flex-wrap items-center justify-between gap-2 px-1 text-xs text-slate-400">
+    <div id="statsBar" class="hidden flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-slate-400">
       <div id="summaryText">0 karts gevonden</div>
       <div class="flex items-center gap-1.5">
         <span>Sorteer op:</span>
@@ -305,6 +331,7 @@
     const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
     const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
     const EXCLUDED_STORAGE_KEY = 'kartcheck_excluded_karts_v1';
+    const COLLAPSE_STORAGE_KEY = 'kartcheck_collapsed_v1';
 
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
@@ -332,6 +359,71 @@
         localStorage.setItem(EXCLUDED_STORAGE_KEY, JSON.stringify([...appState.excludedKarts]));
       } catch (e) {
         console.warn('Kon uitgesloten karts niet opslaan:', e);
+      }
+    }
+
+    function getInitialCollapsedSections() {
+      try {
+        const raw = localStorage.getItem(COLLAPSE_STORAGE_KEY);
+        if (!raw) return { days: false, times: false, karts: false };
+        const parsed = JSON.parse(raw);
+        return {
+          days: Boolean(parsed.days),
+          times: Boolean(parsed.times),
+          karts: Boolean(parsed.karts)
+        };
+      } catch (e) {
+        return { days: false, times: false, karts: false };
+      }
+    }
+
+    function saveCollapsedSections() {
+      try {
+        localStorage.setItem(COLLAPSE_STORAGE_KEY, JSON.stringify(appState.collapsed));
+      } catch (e) {
+        console.warn('Kon inklapstatus niet opslaan:', e);
+      }
+    }
+
+    function applyCollapsedUI() {
+      ['days', 'times', 'karts'].forEach(key => {
+        const isCollapsed = Boolean(appState.collapsed[key]);
+        const bodyEl = document.getElementById(`body-${key}`);
+        const chevronEl = document.getElementById(`chevron-${key}`);
+        if (bodyEl) bodyEl.classList.toggle('hidden', isCollapsed);
+        if (chevronEl) chevronEl.classList.toggle('-rotate-90', isCollapsed);
+      });
+    }
+
+    function toggleSection(key) {
+      if (!(key in appState.collapsed)) return;
+      appState.collapsed[key] = !appState.collapsed[key];
+      saveCollapsedSections();
+      applyCollapsedUI();
+    }
+
+    function updateFilterSummaries() {
+      const daysPill = document.getElementById('daysSummaryPill');
+      if (daysPill) {
+        daysPill.textContent = appState.selectedDateMode === 'ALL'
+          ? '• Alle dagen'
+          : `• ${formatDayLabel(appState.selectedDateMode)}`;
+      }
+
+      const timesPill = document.getElementById('timesSummaryPill');
+      if (timesPill) {
+        const minStr = appState.minThresholdSec > 0 ? `≥ ${formatPresetShort(appState.minThresholdSec)}` : 'geen min';
+        const maxStr = appState.thresholdSec < 900 ? `< ${formatPresetShort(appState.thresholdSec)}` : 'alles';
+        timesPill.textContent = `• ${minStr} / ${maxStr}`;
+      }
+
+      const kartsPill = document.getElementById('kartsSummaryPill');
+      if (kartsPill) {
+        const minRaw = document.getElementById('kartMinInput')?.value.trim() || '';
+        const maxRaw = document.getElementById('kartMaxInput')?.value.trim() || '';
+        const rangeStr = (minRaw || maxRaw) ? `#${minRaw || '0'}–#${maxRaw || '∞'}` : 'alle karts';
+        const exclStr = appState.excludedKarts.size > 0 ? ` • ${appState.excludedKarts.size} uit` : '';
+        kartsPill.textContent = `• ${rangeStr}${exclStr}`;
       }
     }
 
@@ -366,6 +458,7 @@
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
       excludedKarts: getInitialExcludedKarts(),
+      collapsed: getInitialCollapsedSections(),
       expandedKarts: new Set(),
       latestDataTime: ''
     };
@@ -380,6 +473,7 @@
       if (badge) {
         badge.textContent = String(appState.excludedKarts.size);
       }
+      updateFilterSummaries();
     }
 
     function getAllKnownKartNumbers() {
@@ -587,87 +681,23 @@
       return true;
     }
 
-    function handleRangeInputsChange() {
-      const minVal = document.getElementById('kartMinInput').value.trim();
-      const maxVal = document.getElementById('kartMaxInput').value.trim();
-      const searchEl = document.getElementById('kartSearchInput');
-
-      if (minVal || maxVal) {
-        if (minVal && maxVal) {
-          searchEl.value = `${minVal} tm ${maxVal}`;
-        } else if (minVal) {
-          searchEl.value = `${minVal} tm`;
-        } else {
-          searchEl.value = `0 tm ${maxVal}`;
-        }
-      } else if (/^\d+\s*(?:t\.?\/?m\.?|tot|-)\s*\d*$/i.test(searchEl.value.trim())) {
-        searchEl.value = '';
-      }
-
-      renderLeaderboard();
-    }
-
-    function handleSearchInputChange() {
-      const raw = document.getElementById('kartSearchInput').value.trim();
-      const minEl = document.getElementById('kartMinInput');
-      const maxEl = document.getElementById('kartMaxInput');
-
-      const fullRange = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)$/i);
-      const partialRange = raw.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
-
-      if (fullRange) {
-        minEl.value = fullRange[1];
-        maxEl.value = fullRange[2];
-      } else if (partialRange) {
-        minEl.value = partialRange[1];
-        maxEl.value = '';
-      } else if (!raw) {
-        minEl.value = '';
-        maxEl.value = '';
-      }
-
-      renderLeaderboard();
-    }
-
     function matchesKartFilter(kartNumStr) {
       const numMatch = String(kartNumStr || '').match(/\d+/);
       if (!numMatch) return false;
       const kartNum = parseInt(numMatch[0], 10);
 
-      const minRaw = document.getElementById('kartMinInput').value.trim();
-      const maxRaw = document.getElementById('kartMaxInput').value.trim();
+      const minRaw = document.getElementById('kartMinInput')?.value.trim() || '';
+      const maxRaw = document.getElementById('kartMaxInput')?.value.trim() || '';
       const hasMin = minRaw !== '' && !isNaN(parseInt(minRaw, 10));
       const hasMax = maxRaw !== '' && !isNaN(parseInt(maxRaw, 10));
 
-      if (hasMin || hasMax) {
-        const minNum = hasMin ? parseInt(minRaw, 10) : -Infinity;
-        const maxNum = hasMax ? parseInt(maxRaw, 10) : Infinity;
-        const low = Math.min(minNum, maxNum);
-        const high = Math.max(minNum, maxNum);
-        return kartNum >= low && kartNum <= high;
-      }
+      if (!hasMin && !hasMax) return true;
 
-      const query = String(document.getElementById('kartSearchInput').value || '').trim().toLowerCase();
-      if (!query) return true;
-
-      const rangeMatch = query.match(/(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*(\d+)/i);
-      if (rangeMatch) {
-        const start = parseInt(rangeMatch[1], 10);
-        const end = parseInt(rangeMatch[2], 10);
-        return kartNum >= Math.min(start, end) && kartNum <= Math.max(start, end);
-      }
-
-      const partialMatch = query.match(/^(\d+)\s*(?:t\.?\/?m\.?|tot|-)\s*$/i);
-      if (partialMatch) {
-        return kartNum >= parseInt(partialMatch[1], 10);
-      }
-
-      const singleMatch = query.match(/^#?\s*(\d+)$/);
-      if (singleMatch) {
-        return kartNum === parseInt(singleMatch[1], 10);
-      }
-
-      return String(kartNumStr || '').toLowerCase().includes(query);
+      const minNum = hasMin ? parseInt(minRaw, 10) : -Infinity;
+      const maxNum = hasMax ? parseInt(maxRaw, 10) : Infinity;
+      const low = Math.min(minNum, maxNum);
+      const high = Math.max(minNum, maxNum);
+      return kartNum >= low && kartNum <= high;
     }
 
     function parseVanDerEndeText(rawText) {
@@ -774,10 +804,6 @@
       }
 
       return entries;
-    }
-
-    function getGitHubContentsMetaUrl() {
-      return `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/heats.txt?ref=main&t=${Date.now()}`;
     }
 
     function getGitHubApiUrl() {
@@ -951,6 +977,7 @@
       const count = appState.availableDates.length;
       badge.textContent = `${count} ${count === 1 ? 'dag' : 'dagen'} beschikbaar`;
       badge.className = 'text-xs font-semibold text-emerald-400';
+      updateFilterSummaries();
     }
 
     function selectDateMode(mode) {
@@ -1040,8 +1067,7 @@
         maxTimeInput: document.getElementById('maxTimeInput')?.value || '',
         minTimeInput: document.getElementById('minTimeInput')?.value || '',
         kartMinInput: document.getElementById('kartMinInput')?.value || '',
-        kartMaxInput: document.getElementById('kartMaxInput')?.value || '',
-        kartSearchInput: document.getElementById('kartSearchInput')?.value || ''
+        kartMaxInput: document.getElementById('kartMaxInput')?.value || ''
       };
       try {
         localStorage.setItem(FILTER_STORAGE_KEY, JSON.stringify(stateToSave));
@@ -1091,9 +1117,6 @@
         if (document.getElementById('kartMaxInput') && saved.kartMaxInput !== undefined) {
           document.getElementById('kartMaxInput').value = saved.kartMaxInput;
         }
-        if (document.getElementById('kartSearchInput') && saved.kartSearchInput !== undefined) {
-          document.getElementById('kartSearchInput').value = saved.kartSearchInput;
-        }
       } catch (e) {
         console.warn('Kon filterinstellingen niet herstellen:', e);
       }
@@ -1101,14 +1124,14 @@
 
     function renderLeaderboard() {
       saveFilterState();
+      updateFilterSummaries();
 
       const container = document.getElementById('leaderboardContainer');
       const statsBar = document.getElementById('statsBar');
       const summaryText = document.getElementById('summaryText');
-      const searchQuery = document.getElementById('kartSearchInput').value.trim();
-      const minRangeVal = document.getElementById('kartMinInput').value.trim();
-      const maxRangeVal = document.getElementById('kartMaxInput').value.trim();
-      const hasKartFilter = Boolean(searchQuery || minRangeVal || maxRangeVal);
+      const minRangeVal = document.getElementById('kartMinInput')?.value.trim() || '';
+      const maxRangeVal = document.getElementById('kartMaxInput')?.value.trim() || '';
+      const hasKartFilter = Boolean(minRangeVal || maxRangeVal);
       const sortMode = document.getElementById('sortSelect').value;
 
       if (appState.entries.length === 0) return;
@@ -1417,10 +1440,12 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      applyCollapsedUI();
       updateExcludeBadge();
       renderPresetButtons();
       restoreFilterState();
       renderPresetButtons();
+      updateFilterSummaries();
       fetchFromGitHub(false);
     });
   </script>
