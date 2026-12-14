@@ -112,7 +112,7 @@
     <section class="space-y-3">
       <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
         <!-- Maximale rondetijd -->
-        <div class="sm:col-span-8 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <div class="sm:col-span-7 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Max tijd (ondergrens langzaam)</span>
             <input id="maxTimeInput" type="text" placeholder="Bijv. 1:05,00" oninput="handleCustomMaxTime()" onchange="handleCustomMaxTime()"
@@ -121,25 +121,33 @@
           <div class="grid grid-cols-4 gap-1.5" id="thresholdButtons"></div>
         </div>
 
-        <!-- Kartnummer / Range: 2 aparte velden + snelle tekst/range -->
-        <div class="sm:col-span-4 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
+        <!-- Kartnummer / Range + Uitsluitlijst -->
+        <div class="sm:col-span-5 bg-track-900/90 border border-slate-800 rounded-2xl p-3 flex flex-col justify-between gap-2">
           <div class="flex items-center justify-between gap-1.5">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kart range</span>
             <div class="flex items-center gap-1">
               <input id="kartMinInput" type="number" min="0" max="999" value="0" placeholder="Van" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
-                class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+                class="w-12 bg-track-950 border border-slate-700 rounded-lg px-1 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
               <span class="text-xs text-slate-500 font-bold">-</span>
               <input id="kartMaxInput" type="number" min="0" max="999" value="35" placeholder="Tot" oninput="handleRangeInputsChange()" onchange="handleRangeInputsChange()"
-                class="w-14 bg-track-950 border border-slate-700 rounded-lg px-1.5 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
+                class="w-12 bg-track-950 border border-slate-700 rounded-lg px-1 py-1 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
             </div>
           </div>
-          <div class="relative">
-            <input id="kartSearchInput" type="text" value="0 tm 35" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
-              placeholder="Of bijv. 0 tm 35 / 106" oninput="handleSearchInputChange()" onchange="handleSearchInputChange()"
-              class="w-full bg-track-950 border border-slate-700 rounded-xl pl-8 pr-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
-            <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
-            </svg>
+
+          <div class="flex items-center gap-1.5">
+            <div class="relative flex-1 min-w-0">
+              <input id="kartSearchInput" type="text" value="0 tm 35" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"
+                placeholder="Bijv. 0 tm 35 / 106" oninput="handleSearchInputChange()" onchange="handleSearchInputChange()"
+                class="w-full bg-track-950 border border-slate-700 rounded-xl pl-7 pr-2 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
+              <svg class="w-3.5 h-3.5 text-slate-500 absolute left-2 top-2" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+              </svg>
+            </div>
+            <button onclick="openModal('excludeModal')" id="excludeListBtn" title="Selecteer uit te sluiten karts"
+              class="shrink-0 px-2.5 py-1.5 rounded-xl bg-track-800 hover:bg-track-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1 transition active:scale-95">
+              <span>Uitsluiten</span>
+              <span id="excludeCountBadge" class="px-1.5 py-0.2 rounded-md bg-racing-red/20 text-racing-red font-mono text-[11px] font-bold">0</span>
+            </button>
           </div>
         </div>
       </div>
@@ -195,6 +203,44 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 translate-y-3">
     <div id="toastInner" class="bg-slate-900 border border-slate-700 text-white px-4 py-2.5 rounded-2xl shadow-2xl text-sm font-medium flex items-center gap-2">
       <span id="toastText">Melding</span>
+    </div>
+  </div>
+
+  <!-- Modal: Selectielijst Uitgesloten Karts -->
+  <div id="excludeModal" class="fixed inset-0 z-40 hidden bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-track-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl max-h-[88vh] flex flex-col">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="font-bold text-lg text-white">Uitgesloten karts</h3>
+          <p class="text-xs text-slate-400">Tik op karts om ze uit de ranglijst te weren (werkt naast je range).</p>
+        </div>
+        <button onclick="closeModal('excludeModal')" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-track-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" /></svg>
+        </button>
+      </div>
+
+      <!-- Handmatig kartnummer toevoegen -->
+      <div class="flex items-center gap-2">
+        <input id="addExcludeKartInput" type="number" min="0" max="999" placeholder="Kartnr. bijv. 5"
+          onkeydown="if (event.key === 'Enter') { event.preventDefault(); addExcludedKartFromInput(); }"
+          class="flex-1 bg-track-950 border border-slate-700 rounded-xl px-3 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
+        <button onclick="addExcludedKartFromInput()"
+          class="px-3.5 py-2 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-xs font-bold transition">
+          Uitsluiten
+        </button>
+      </div>
+
+      <!-- Selectielijst met alle bekende karts -->
+      <div id="excludeKartList" class="overflow-y-auto pr-1 grid grid-cols-4 sm:grid-cols-5 gap-1.5 min-h-[140px]"></div>
+
+      <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <button onclick="clearExcludedKarts()" class="px-3.5 py-2 rounded-xl bg-track-800 hover:bg-track-700 text-slate-300 text-xs font-semibold transition">
+          Alles vrijgeven
+        </button>
+        <button onclick="closeModal('excludeModal')" class="px-5 py-2 rounded-xl bg-racing-red hover:bg-racing-dark text-white text-xs font-bold shadow-lg shadow-racing-red/20 transition">
+          Gereed
+        </button>
+      </div>
     </div>
   </div>
 
@@ -258,9 +304,36 @@
     const GITHUB_REPO = 'kartcheck';
     const FILTER_STORAGE_KEY = 'kartcheck_filters_v1';
     const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
+    const EXCLUDED_STORAGE_KEY = 'kartcheck_excluded_karts_v1';
 
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
+
+    function normalizeKartNumber(kartNumStr) {
+      const cleaned = String(kartNumStr || '').replace('#', '').trim();
+      const numMatch = cleaned.match(/\d+/);
+      return numMatch ? String(parseInt(numMatch[0], 10)) : '';
+    }
+
+    function getInitialExcludedKarts() {
+      try {
+        const raw = localStorage.getItem(EXCLUDED_STORAGE_KEY);
+        if (!raw) return new Set();
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr)) return new Set();
+        return new Set(arr.map(normalizeKartNumber).filter(Boolean));
+      } catch (e) {
+        return new Set();
+      }
+    }
+
+    function saveExcludedKarts() {
+      try {
+        localStorage.setItem(EXCLUDED_STORAGE_KEY, JSON.stringify([...appState.excludedKarts]));
+      } catch (e) {
+        console.warn('Kon uitgesloten karts niet opslaan:', e);
+      }
+    }
 
     function getInitialPresets() {
       try {
@@ -292,8 +365,95 @@
       minThresholdSec: 66.00,
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
+      excludedKarts: getInitialExcludedKarts(),
       expandedKarts: new Set()
     };
+
+    function isKartExcluded(kartNumStr) {
+      const norm = normalizeKartNumber(kartNumStr);
+      return norm ? appState.excludedKarts.has(norm) : false;
+    }
+
+    function updateExcludeBadge() {
+      const badge = document.getElementById('excludeCountBadge');
+      if (badge) {
+        badge.textContent = String(appState.excludedKarts.size);
+      }
+    }
+
+    function getAllKnownKartNumbers() {
+      const nums = new Set(appState.excludedKarts);
+      for (const entry of appState.entries) {
+        const norm = normalizeKartNumber(entry.kartNummer);
+        if (norm) nums.add(norm);
+      }
+      return [...nums].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
+    }
+
+    function renderExcludeKartList() {
+      const container = document.getElementById('excludeKartList');
+      if (!container) return;
+
+      const knownKarts = getAllKnownKartNumbers();
+      if (knownKarts.length === 0) {
+        container.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-4">Nog geen kartnummers bekend. Voeg hierboven een nummer toe of laad heat-data.</div>`;
+        return;
+      }
+
+      container.innerHTML = knownKarts.map(num => {
+        const excluded = appState.excludedKarts.has(num);
+        return `
+          <button type="button" onclick="toggleExcludeKart('${num}')"
+            class="px-2 py-2 rounded-xl text-xs font-mono font-bold border transition flex items-center justify-center gap-1 ${
+              excluded
+                ? 'bg-racing-red/20 text-racing-red border-racing-red/60 line-through'
+                : 'bg-track-800 hover:bg-track-700 text-slate-200 border-slate-700/80'
+            }">
+            <span>#${num}</span>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function toggleExcludeKart(num) {
+      const norm = normalizeKartNumber(num);
+      if (!norm) return;
+      if (appState.excludedKarts.has(norm)) {
+        appState.excludedKarts.delete(norm);
+      } else {
+        appState.excludedKarts.add(norm);
+      }
+      saveExcludedKarts();
+      updateExcludeBadge();
+      renderExcludeKartList();
+      renderLeaderboard();
+    }
+
+    function addExcludedKartFromInput() {
+      const input = document.getElementById('addExcludeKartInput');
+      if (!input) return;
+      const norm = normalizeKartNumber(input.value);
+      if (!norm) {
+        showToast('Vul een geldig kartnummer in');
+        return;
+      }
+      appState.excludedKarts.add(norm);
+      input.value = '';
+      saveExcludedKarts();
+      updateExcludeBadge();
+      renderExcludeKartList();
+      renderLeaderboard();
+      showToast(`Kart #${norm} uitgesloten`);
+    }
+
+    function clearExcludedKarts() {
+      appState.excludedKarts.clear();
+      saveExcludedKarts();
+      updateExcludeBadge();
+      renderExcludeKartList();
+      renderLeaderboard();
+      showToast('Alle uitgesloten karts vrijgegeven');
+    }
 
     function getTodayString() {
       const now = new Date();
@@ -681,6 +841,7 @@
       }
 
       renderDaySelector();
+      renderExcludeKartList();
       renderLeaderboard();
     }
 
@@ -894,6 +1055,7 @@
       if (appState.entries.length === 0) return;
 
       const filteredByDate = appState.entries.filter(entry => {
+        if (isKartExcluded(entry.kartNummer)) return false;
         if (appState.selectedDateMode === 'ALL') return true;
         return entry.datum === appState.selectedDateMode;
       });
@@ -973,7 +1135,7 @@
           'empty',
           'Geen karts gevonden binnen deze selectie',
           rangeText
-            ? `Geen enkele kart reed op deze selectie ${rangeText}. Pas je tijdgrenzen, kartrange of dag aan.`
+            ? `Geen enkele kart reed op deze selectie ${rangeText}. Pas je tijdgrenzen, kartrange, uitsluitlijst of dag aan.`
             : 'Geen resultaten voor deze selectie.'
         );
         document.getElementById('stateActions').classList.add('hidden');
@@ -1102,6 +1264,9 @@
     }
 
     function openModal(id) {
+      if (id === 'excludeModal') {
+        renderExcludeKartList();
+      }
       if (id === 'settingsModal') {
         document.getElementById('presetMax1Input').value = formatPresetShort(appState.maxPresets[0]);
         document.getElementById('presetMax2Input').value = formatPresetShort(appState.maxPresets[1]);
@@ -1193,6 +1358,7 @@
     }
 
     window.addEventListener('DOMContentLoaded', () => {
+      updateExcludeBadge();
       renderPresetButtons();
       restoreFilterState();
       renderPresetButtons();
