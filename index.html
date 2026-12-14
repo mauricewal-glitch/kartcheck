@@ -366,7 +366,8 @@
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
       excludedKarts: getInitialExcludedKarts(),
-      expandedKarts: new Set()
+      expandedKarts: new Set(),
+      latestDataTime: ''
     };
 
     function isKartExcluded(kartNumStr) {
@@ -476,6 +477,37 @@
       const days = ['Zo', 'Ma', 'Di', 'Wo', 'Do', 'Vr', 'Za'];
       const dayName = days[d.getDay()] || '';
       return `${dayName} ${parts[0]}-${parts[1]}`;
+    }
+
+    function extractLatestHeatTime(rawText) {
+      if (!rawText) return '';
+      const matches = [...rawText.matchAll(/\b([01]?\d|2[0-3]):([0-5]\d)\b/g)];
+      if (matches.length === 0) return '';
+      let bestMinutes = -1;
+      let bestFormatted = '';
+      for (const m of matches) {
+        const hh = parseInt(m[1], 10);
+        const mm = parseInt(m[2], 10);
+        const total = hh * 60 + mm;
+        if (total >= bestMinutes) {
+          bestMinutes = total;
+          bestFormatted = `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+        }
+      }
+      return bestFormatted;
+    }
+
+    function formatIsoToDutchTime(isoStr) {
+      if (!isoStr) return '';
+      const d = new Date(isoStr);
+      if (isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
+    }
+
+    function buildStatusText(syncTime, dataTime, rittenCount, dagenCount, isOffline = false) {
+      const prefix = isOffline ? `Offline cache (${syncTime})` : `Bijgewerkt om ${syncTime}`;
+      const dataPart = dataTime ? ` • Data van ${dataTime}` : '';
+      return `${prefix}${dataPart} • ${rittenCount} ritten • ${dagenCount} ${dagenCount === 1 ? 'dag' : 'dagen'}`;
     }
 
     function parseLapTimeToSeconds(str) {
@@ -744,12 +776,30 @@
       return entries;
     }
 
+    function getGitHubContentsMetaUrl() {
+      return `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/heats.txt?ref=main&t=${Date.now()}`;
+    }
+
     function getGitHubApiUrl() {
       return `https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/contents/heats.txt?ref=main&t=${Date.now()}`;
     }
 
     function getRawFallbackUrl() {
       return `https://raw.githubusercontent.com/${GITHUB_OWNER}/${GITHUB_REPO}/main/heats.txt?t=${Date.now()}`;
+    }
+
+    async function fetchLatestCommitTimeForHeats() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${GITHUB_OWNER}/${GITHUB_REPO}/commits?path=heats.txt&sha=main&per_page=1&t=${Date.now()}`, {
+          cache: 'no-store'
+        });
+        if (!res.ok) return '';
+        const commits = await res.json();
+        const isoDate = commits?.[0]?.commit?.committer?.date || commits?.[0]?.commit?.author?.date || '';
+        return formatIsoToDutchTime(isoDate);
+      } catch (_) {
+        return '';
+      }
     }
 
     async function fetchFromGitHub(isManualRefresh = false) {
@@ -799,20 +849,29 @@
           throw new Error('heats.txt is nog leeg of bevat geen herkende heat-uitslagen.');
         }
 
+        const commitTime = await fetchLatestCommitTimeForHeats();
+        const heatTimeFallback = extractLatestHeatTime(text);
+        const latestDataTime = commitTime || heatTimeFallback;
+        appState.latestDataTime = latestDataTime;
+
         localStorage.setItem('kartcheck_cached_raw', text);
+        localStorage.setItem('kartcheck_latest_data_time', latestDataTime);
         const nowTime = new Date().toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
         localStorage.setItem('kartcheck_last_sync', nowTime);
 
         applyParsedEntries(parsed);
-        subtitle.textContent = `Bijgewerkt om ${nowTime} • ${parsed.length} ritten • ${appState.availableDates.length} ${appState.availableDates.length === 1 ? 'dag' : 'dagen'}`;
+        subtitle.textContent = buildStatusText(nowTime, latestDataTime, parsed.length, appState.availableDates.length, false);
         if (isManualRefresh) showToast(`Bijgewerkt: ${appState.availableDates.length} dagen geladen!`);
       } catch (err) {
         const cached = localStorage.getItem('kartcheck_cached_raw');
         if (cached) {
           const parsedCached = parseVanDerEndeText(cached);
           if (parsedCached.length > 0) {
+            const cachedSync = localStorage.getItem('kartcheck_last_sync') || '--:--';
+            const cachedDataTime = localStorage.getItem('kartcheck_latest_data_time') || extractLatestHeatTime(cached);
+            appState.latestDataTime = cachedDataTime;
             applyParsedEntries(parsedCached);
-            subtitle.textContent = `Offline cache • ${parsedCached.length} ritten • ${appState.availableDates.length} dagen`;
+            subtitle.textContent = buildStatusText(cachedSync, cachedDataTime, parsedCached.length, appState.availableDates.length, true);
             if (isManualRefresh) showToast('Kon niet vernieuwen; opgeslagen data getoond.');
             return;
           }
