@@ -43,181 +43,193 @@ function extractPageDate(bodyText, fallbackDateObj) {
 
 (async () => {
   const browser = await chromium.launch({ headless: true });
-  const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
-  await page.waitForTimeout(2000);
-
   const out = [];
   const seenBlocks = new Set();
   let currentCalendarMonthOffset = 0;
 
-  async function resetCalendarToCurrentMonth() {
-    const todayBtn = page.locator(
-      '.e-calendar .e-today, button[title*="Today"], button[aria-label*="Today"], button[title*="Vandaag"], button[aria-label*="Vandaag"]'
-    ).first();
+  try {
+    const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
+    page.setDefaultTimeout(10000);
 
-    if (await todayBtn.isVisible().catch(() => false)) {
-      await todayBtn.click().catch(() => {});
-      await page.waitForTimeout(400);
-      currentCalendarMonthOffset = 0;
-      return;
-    }
+    await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
+    await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
 
-    while (currentCalendarMonthOffset > 0) {
-      const nextBtn = page.locator(
-        '.e-calendar .e-next, button[aria-label*="Next"], button[title*="Next"], button[aria-label*="Volgende"], button[title*="Volgende"]'
+    async function resetCalendarToCurrentMonth() {
+      const todayBtn = page.locator(
+        '.e-calendar .e-today, button[title*="Today"], button[aria-label*="Today"], button[title*="Vandaag"], button[aria-label*="Vandaag"]'
       ).first();
-      if (await nextBtn.isVisible().catch(() => false)) {
-        await nextBtn.click();
-        await page.waitForTimeout(500);
-        currentCalendarMonthOffset--;
-      } else {
-        break;
-      }
-    }
-  }
 
-  async function openDay(targetDate) {
-    const now = new Date();
-    const dag = String(targetDate.getDate());
-    const neededMonthOffset = Math.max(
-      0,
-      (now.getFullYear() - targetDate.getFullYear()) * 12 +
-        (now.getMonth() - targetDate.getMonth())
-    );
-
-    if (currentCalendarMonthOffset > neededMonthOffset) {
-      await resetCalendarToCurrentMonth();
-    }
-
-    while (currentCalendarMonthOffset < neededMonthOffset) {
-      const prevBtn = page.locator(
-        '.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"], button[aria-label*="Vorige"], button[title*="Vorige"]'
-      ).first();
-      if (await prevBtn.isVisible().catch(() => false)) {
-        await prevBtn.click();
-        await page.waitForTimeout(500);
-        currentCalendarMonthOffset++;
-      } else {
-        break;
-      }
-    }
-
-    const cells = page.locator('td, [role="gridcell"]');
-    const count = await cells.count();
-
-    for (let idx = 0; idx < count; idx++) {
-      const cell = cells.nth(idx);
-      const cls = (await cell.getAttribute('class').catch(() => '')) || '';
-      if (cls.includes('e-other-month') || cls.includes('other-month') || cls.includes('e-disabled')) continue;
-
-      const txt = ((await cell.innerText().catch(() => '')) || '').trim();
-      if (new RegExp(`^${dag}$`).test(txt) && await cell.isVisible().catch(() => false)) {
-        await cell.click({ force: true });
-        await page.waitForTimeout(1200);
-        return true;
-      }
-    }
-
-    return false;
-  }
-
-  for (let i = 0; i <= 14; i++) {
-    const d = new Date();
-    d.setDate(d.getDate() - i);
-    const loopDatumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
-
-    const terugStart = page.locator('text=Ga terug').first();
-    if (await terugStart.isVisible().catch(() => false)) {
-      await terugStart.click();
-      await page.waitForTimeout(800);
-    }
-
-    if (!(await openDay(d))) {
-      console.warn(`Dag ${loopDatumStr} niet zichtbaar in kalender.`);
-      continue;
-    }
-
-    const rawLabels = await page.evaluate(() => {
-      return [...document.querySelectorAll('a,button,tr,div,span')]
-        .map(e => e.innerText.replace(/\s+/g, ' ').trim())
-        .filter(t => /^\d{2}:\d{2}\s*-\s*Heat\s*\d+$/i.test(t));
-    });
-
-    const uniqueLabels = [...new Set(rawLabels)];
-    console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden`, uniqueLabels);
-
-    for (const label of uniqueLabels) {
-      const heatNumMatch = label.match(/Heat\s*(\d+)/i);
-      const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
-
-      let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
-      if ((await matchingEls.count().catch(() => 0)) === 0) {
-        const terug = page.locator('text=Ga terug').first();
-        if (await terug.isVisible().catch(() => false)) {
-          await terug.click();
-          await page.waitForTimeout(800);
-        }
-        await openDay(d);
-        matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+      if (await todayBtn.isVisible().catch(() => false)) {
+        await todayBtn.click().catch(() => {});
+        await page.waitForTimeout(300);
+        currentCalendarMonthOffset = 0;
+        return;
       }
 
-      let clicked = false;
-      const count = await matchingEls.count();
-      for (let idx = count - 1; idx >= 0; idx--) {
-        const el = matchingEls.nth(idx);
-        try {
-          await el.scrollIntoViewIfNeeded({ timeout: 600 });
-          await el.click({ force: true, timeout: 1000 });
-          clicked = true;
+      while (currentCalendarMonthOffset > 0) {
+        const nextBtn = page.locator(
+          '.e-calendar .e-next, button[aria-label*="Next"], button[title*="Next"], button[aria-label*="Volgende"], button[title*="Volgende"]'
+        ).first();
+        if (await nextBtn.isVisible().catch(() => false)) {
+          await nextBtn.click();
+          await page.waitForTimeout(350);
+          currentCalendarMonthOffset--;
+        } else {
           break;
-        } catch (_) {}
+        }
+      }
+    }
+
+    async function openDay(targetDate) {
+      const now = new Date();
+      const dag = String(targetDate.getDate());
+      const neededMonthOffset = Math.max(
+        0,
+        (now.getFullYear() - targetDate.getFullYear()) * 12 +
+          (now.getMonth() - targetDate.getMonth())
+      );
+
+      if (currentCalendarMonthOffset > neededMonthOffset) {
+        await resetCalendarToCurrentMonth();
       }
 
-      if (!clicked) {
-        console.warn(`Kon element voor ${loopDatumStr} | ${label} niet aanklikken.`);
+      while (currentCalendarMonthOffset < neededMonthOffset) {
+        const prevBtn = page.locator(
+          '.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"], button[aria-label*="Vorige"], button[title*="Vorige"]'
+        ).first();
+        if (await prevBtn.isVisible().catch(() => false)) {
+          await prevBtn.click();
+          await page.waitForTimeout(350);
+          currentCalendarMonthOffset++;
+        } else {
+          break;
+        }
+      }
+
+      const cells = page.locator('td, [role="gridcell"]');
+      const count = await cells.count();
+
+      for (let idx = 0; idx < count; idx++) {
+        const cell = cells.nth(idx);
+        const cls = (await cell.getAttribute('class').catch(() => '')) || '';
+        if (cls.includes('e-other-month') || cls.includes('other-month') || cls.includes('e-disabled')) continue;
+
+        const txt = ((await cell.innerText().catch(() => '')) || '').trim();
+        if (new RegExp(`^${dag}$`).test(txt) && await cell.isVisible().catch(() => false)) {
+          await cell.click({ force: true });
+          await page.waitForFunction(
+            () => /\d{2}:\d{2}\s*-\s*Heat\s*\d+/i.test(document.body.innerText) || document.body.innerText.includes('POS'),
+            { timeout: 3000 }
+          ).catch(() => {});
+          return true;
+        }
+      }
+
+      return false;
+    }
+
+    for (let i = 0; i <= 14; i++) {
+      const d = new Date();
+      d.setDate(d.getDate() - i);
+      const loopDatumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+
+      const terugStart = page.locator('text=Ga terug').first();
+      if (await terugStart.isVisible().catch(() => false)) {
+        await terugStart.click();
+        await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+      }
+
+      if (!(await openDay(d))) {
+        console.warn(`Dag ${loopDatumStr} niet zichtbaar in kalender.`);
         continue;
       }
 
-      await page.waitForTimeout(900);
-      await page.waitForFunction(
-        () => window.location.pathname.includes('/heat-results/'),
-        { timeout: 2000 }
-      ).catch(() => {});
-
-      const currentUrl = page.url();
-
-      const bodyText = await page.evaluate(() => {
-        const txt = document.body.innerText;
-        const idx = txt.search(/HEAT\s*\d+/i);
-        return idx > -1 ? txt.slice(idx) : '';
+      const rawLabels = await page.evaluate(() => {
+        return [...document.querySelectorAll('a,button,tr,div,span')]
+          .map(e => e.innerText.replace(/\s+/g, ' ').trim())
+          .filter(t => /^\d{2}:\d{2}\s*-\s*Heat\s*\d+$/i.test(t));
       });
 
-      if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
-        const echteDatumStr = extractPageDate(bodyText, d);
-        const key = `${echteDatumStr}|${label}`;
+      const uniqueLabels = [...new Set(rawLabels)];
+      console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden`, uniqueLabels);
 
-        if (!seenBlocks.has(key)) {
-          seenBlocks.add(key);
-          out.push(`${echteDatumStr} | ${label}\nURL: ${currentUrl}\n${bodyText}`);
+      for (const label of uniqueLabels) {
+        const heatNumMatch = label.match(/Heat\s*(\d+)/i);
+        const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
+
+        let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+        if ((await matchingEls.count().catch(() => 0)) === 0) {
+          const terug = page.locator('text=Ga terug').first();
+          if (await terug.isVisible().catch(() => false)) {
+            await terug.click();
+            await page.waitForTimeout(400);
+          }
+          await openDay(d);
+          matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+        }
+
+        let clicked = false;
+        const count = await matchingEls.count();
+        for (let idx = count - 1; idx >= 0; idx--) {
+          const el = matchingEls.nth(idx);
+          try {
+            await el.scrollIntoViewIfNeeded({ timeout: 800 });
+            await el.click({ force: true, timeout: 1200 });
+            clicked = true;
+            break;
+          } catch (_) {}
+        }
+
+        if (!clicked) {
+          console.warn(`Kon element voor ${loopDatumStr} | ${label} niet aanklikken.`);
+          continue;
+        }
+
+        await page.waitForFunction(
+          (heatNr) => {
+            const txt = document.body.innerText;
+            return txt.includes('POS') && (!heatNr || new RegExp(`HEAT\\s*${heatNr}\\b`, 'i').test(txt));
+          },
+          expectedHeat,
+          { timeout: 3500 }
+        ).catch(() => {});
+
+        const currentUrl = page.url();
+
+        const bodyText = await page.evaluate(() => {
+          const txt = document.body.innerText;
+          const idx = txt.search(/HEAT\s*\d+/i);
+          return idx > -1 ? txt.slice(idx) : '';
+        });
+
+        if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
+          const echteDatumStr = extractPageDate(bodyText, d);
+          const key = `${echteDatumStr}|${label}`;
+
+          if (!seenBlocks.has(key)) {
+            seenBlocks.add(key);
+            out.push(`${echteDatumStr} | ${label}\nURL: ${currentUrl}\n${bodyText}`);
+          }
+        } else {
+          console.warn(`Geen geldige heatdata voor ${loopDatumStr} | ${label}`);
+        }
+
+        const terug = page.locator('text=Ga terug').first();
+        if (await terug.isVisible().catch(() => false)) {
+          await terug.click();
+          await page.waitForTimeout(350);
         }
       }
-
-      const terug = page.locator('text=Ga terug').first();
-      if (await terug.isVisible().catch(() => false)) {
-        await terug.click();
-        await page.waitForTimeout(700);
-      }
     }
+
+    if (out.length > 0) {
+      fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
+    } else {
+      console.warn('Geen heats verzameld; heats.txt niet overschreven.');
+    }
+
+    console.log('Opgeslagen unieke heats:', out.length);
+  } finally {
+    await browser.close();
   }
-
-  await browser.close();
-
-  if (out.length > 0) {
-    fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
-  } else {
-    console.warn('Geen heats verzameld; heats.txt niet overschreven.');
-  }
-
-  console.log('Opgeslagen unieke heats:', out.length);
 })();
