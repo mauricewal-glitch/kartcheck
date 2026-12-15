@@ -623,10 +623,21 @@
       return d.toLocaleTimeString('nl-NL', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function buildStatusText(syncTime, dataTime, rittenCount, dagenCount, isOffline = false) {
+    function countUniqueHeats(entries) {
+      const heatKeys = new Set(
+        entries.map(e => `${e.datum}_${e.tijdstip}_${e.heat}`)
+      );
+      return heatKeys.size;
+    }
+
+    function countTotalLaps(entries) {
+      return entries.reduce((sum, e) => sum + e.laps.length, 0);
+    }
+
+    function buildStatusText(syncTime, dataTime, heatsCount, rittenCount, rondesCount, dagenCount, isOffline = false) {
       const prefix = isOffline ? `Offline cache (${syncTime})` : `Bijgewerkt om ${syncTime}`;
       const dataPart = dataTime ? ` • Data van ${dataTime}` : '';
-      return `${prefix}${dataPart} • ${rittenCount} ritten • ${dagenCount} ${dagenCount === 1 ? 'dag' : 'dagen'}`;
+      return `${prefix}${dataPart} • ${heatsCount} heats • ${rittenCount} ritten • ${rondesCount} rondes • ${dagenCount} ${dagenCount === 1 ? 'dag' : 'dagen'}`;
     }
 
     function parseLapTimeToSeconds(str) {
@@ -913,7 +924,18 @@
         lastAutoSyncTs = Date.now();
 
         applyParsedEntries(parsed);
-        subtitle.textContent = buildStatusText(nowTime, latestDataTime, parsed.length, appState.availableDates.length, false);
+        const heatsCount = countUniqueHeats(parsed);
+        const rittenCount = parsed.length;
+        const rondesCount = countTotalLaps(parsed);
+        subtitle.textContent = buildStatusText(
+          nowTime,
+          latestDataTime,
+          heatsCount,
+          rittenCount,
+          rondesCount,
+          appState.availableDates.length,
+          false
+        );
         if (isManualRefresh) showToast(`Bijgewerkt: ${appState.availableDates.length} dagen geladen!`);
       } catch (err) {
         const cached = localStorage.getItem('kartcheck_cached_raw');
@@ -924,7 +946,18 @@
             const cachedDataTime = localStorage.getItem('kartcheck_latest_data_time') || extractLatestHeatTime(cached);
             appState.latestDataTime = cachedDataTime;
             applyParsedEntries(parsedCached);
-            subtitle.textContent = buildStatusText(cachedSync, cachedDataTime, parsedCached.length, appState.availableDates.length, true);
+            const heatsCount = countUniqueHeats(parsedCached);
+            const rittenCount = parsedCached.length;
+            const rondesCount = countTotalLaps(parsedCached);
+            subtitle.textContent = buildStatusText(
+              cachedSync,
+              cachedDataTime,
+              heatsCount,
+              rittenCount,
+              rondesCount,
+              appState.availableDates.length,
+              true
+            );
             if (isManualRefresh) showToast('Kon niet vernieuwen; opgeslagen data getoond.');
             return;
           }
