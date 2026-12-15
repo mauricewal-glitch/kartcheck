@@ -17,7 +17,6 @@ const MAANDEN = {
 };
 
 function extractPageDate(bodyText, fallbackDateObj) {
-  // Zoek naar patronen zoals "zondag 13 december" op de heatpagina
   const nlMatch = bodyText.match(
     /\b(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s+(\d{1,2})\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b/i
   );
@@ -27,7 +26,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
     const maand = MAANDEN[nlMatch[2].toLowerCase()];
     let jaar = fallbackDateObj.getFullYear();
 
-    // Jaarwisseling opvangen (bijv. scraping in januari voor december)
     const now = new Date();
     if (parseInt(maand, 10) > now.getMonth() + 2) {
       jaar = now.getFullYear() - 1;
@@ -36,7 +34,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return `${dag}-${maand}-${jaar}`;
   }
 
-  // Fallback naar de lusdatum
   return fallbackDateObj.toLocaleDateString('nl-NL', {
     day: '2-digit',
     month: '2-digit',
@@ -52,22 +49,55 @@ function extractPageDate(bodyText, fallbackDateObj) {
 
   const out = [];
   const seenBlocks = new Set();
+  let currentCalendarMonthOffset = 0;
+
+  async function resetCalendarToCurrentMonth() {
+    const todayBtn = page.locator(
+      '.e-calendar .e-today, button[title*="Today"], button[aria-label*="Today"], button[title*="Vandaag"], button[aria-label*="Vandaag"]'
+    ).first();
+
+    if (await todayBtn.isVisible().catch(() => false)) {
+      await todayBtn.click().catch(() => {});
+      await page.waitForTimeout(400);
+      currentCalendarMonthOffset = 0;
+      return;
+    }
+
+    while (currentCalendarMonthOffset > 0) {
+      const nextBtn = page.locator(
+        '.e-calendar .e-next, button[aria-label*="Next"], button[title*="Next"], button[aria-label*="Volgende"], button[title*="Volgende"]'
+      ).first();
+      if (await nextBtn.isVisible().catch(() => false)) {
+        await nextBtn.click();
+        await page.waitForTimeout(500);
+        currentCalendarMonthOffset--;
+      } else {
+        break;
+      }
+    }
+  }
 
   async function openDay(targetDate) {
     const now = new Date();
     const dag = String(targetDate.getDate());
-    const neededMonthOffset =
+    const neededMonthOffset = Math.max(
+      0,
       (now.getFullYear() - targetDate.getFullYear()) * 12 +
-      (now.getMonth() - targetDate.getMonth());
+        (now.getMonth() - targetDate.getMonth())
+    );
 
-    let currentMonthOffset = 0;
+    if (currentCalendarMonthOffset > neededMonthOffset) {
+      await resetCalendarToCurrentMonth();
+    }
 
-    while (currentMonthOffset < neededMonthOffset) {
-      const prevBtn = page.locator('.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"], button[aria-label*="Vorige"], button[title*="Vorige"]').first();
+    while (currentCalendarMonthOffset < neededMonthOffset) {
+      const prevBtn = page.locator(
+        '.e-calendar .e-prev, button[aria-label*="Previous"], button[title*="Previous"], button[aria-label*="Vorige"], button[title*="Vorige"]'
+      ).first();
       if (await prevBtn.isVisible().catch(() => false)) {
         await prevBtn.click();
-        await page.waitForTimeout(600);
-        currentMonthOffset++;
+        await page.waitForTimeout(500);
+        currentCalendarMonthOffset++;
       } else {
         break;
       }
@@ -79,10 +109,10 @@ function extractPageDate(bodyText, fallbackDateObj) {
     for (let idx = 0; idx < count; idx++) {
       const cell = cells.nth(idx);
       const cls = (await cell.getAttribute('class').catch(() => '')) || '';
-      if (cls.includes('e-other-month') || cls.includes('other-month')) continue;
+      if (cls.includes('e-other-month') || cls.includes('other-month') || cls.includes('e-disabled')) continue;
 
       const txt = ((await cell.innerText().catch(() => '')) || '').trim();
-      if (new RegExp(`(^|\\s)${dag}(\\s|$)`).test(txt) && await cell.isVisible().catch(() => false)) {
+      if (new RegExp(`^${dag}$`).test(txt) && await cell.isVisible().catch(() => false)) {
         await cell.click({ force: true });
         await page.waitForTimeout(1200);
         return true;
@@ -92,7 +122,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return false;
   }
 
-  // i = 0 neemt ook vandaag mee; gebruik i = 1 als je vandaag wilt overslaan
   for (let i = 0; i <= 14; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
@@ -165,7 +194,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
       });
 
       if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
-        // Gebruik de echte datum van de heatpagina zelf
         const echteDatumStr = extractPageDate(bodyText, d);
         const key = `${echteDatumStr}|${label}`;
 
@@ -187,6 +215,8 @@ function extractPageDate(bodyText, fallbackDateObj) {
 
   if (out.length > 0) {
     fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
+  } else {
+    console.warn('Geen heats verzameld; heats.txt niet overschreven.');
   }
 
   console.log('Opgeslagen unieke heats:', out.length);
