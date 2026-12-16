@@ -292,6 +292,18 @@
       </div>
 
       <div class="space-y-3">
+        <!-- Max mediaan filter -->
+        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Max mediaan (snelle rondes)</div>
+              <div class="text-[11px] text-slate-400">Verberg karts met een mediaan boven deze grens (leeg = uit).</div>
+            </div>
+            <input id="maxMedianInput" type="text" placeholder="Bijv. 1:09,00"
+              class="w-28 bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right shrink-0" />
+          </div>
+        </div>
+
         <!-- 3 voorsteltijden Max tijd -->
         <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between">
@@ -434,7 +446,8 @@
       if (timesPill) {
         const minStr = appState.minThresholdSec > 0 ? `≥ ${formatPresetShort(appState.minThresholdSec)}` : 'geen min';
         const maxStr = appState.thresholdSec < 900 ? `< ${formatPresetShort(appState.thresholdSec)}` : 'alles';
-        timesPill.textContent = `• ${minStr} / ${maxStr}`;
+        const medStr = appState.maxMedianSec < 900 ? ` • med < ${formatPresetShort(appState.maxMedianSec)}` : '';
+        timesPill.textContent = `• ${minStr} / ${maxStr}${medStr}`;
       }
 
       const kartsPill = document.getElementById('kartsSummaryPill');
@@ -477,6 +490,7 @@
       selectedDateMode: 'ALL',
       thresholdSec: 68.00,
       minThresholdSec: 66.00,
+      maxMedianSec: 999,
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
       excludedKarts: getInitialExcludedKarts(),
@@ -1126,6 +1140,7 @@
         selectedDateMode: appState.selectedDateMode,
         thresholdSec: appState.thresholdSec,
         minThresholdSec: appState.minThresholdSec,
+        maxMedianSec: appState.maxMedianSec,
         sortMode: document.getElementById('sortSelect')?.value || 'median',
         maxTimeInput: document.getElementById('maxTimeInput')?.value || '',
         minTimeInput: document.getElementById('minTimeInput')?.value || '',
@@ -1159,6 +1174,9 @@
         }
         if (typeof saved.minThresholdSec === 'number') {
           appState.minThresholdSec = saved.minThresholdSec;
+        }
+        if (typeof saved.maxMedianSec === 'number' && saved.maxMedianSec > 0) {
+          appState.maxMedianSec = saved.maxMedianSec;
         }
         if (saved.sortMode && document.getElementById('sortSelect')) {
           document.getElementById('sortSelect').value = saved.sortMode;
@@ -1274,6 +1292,10 @@
         };
       });
 
+      if (appState.maxMedianSec < 900) {
+        karts = karts.filter(k => k.medianSec <= appState.maxMedianSec);
+      }
+
       if (hasKartFilter) {
         karts = karts.filter(k => matchesKartFilter(k.kartNummer));
       }
@@ -1306,13 +1328,14 @@
         container.innerHTML = '';
         const maxLabel = appState.thresholdSec < 900 ? `onder ${formatSecondsToLapTime(appState.thresholdSec)}` : '';
         const minLabel = appState.minThresholdSec > 0 ? `boven ${formatSecondsToLapTime(appState.minThresholdSec)}` : '';
-        const rangeText = [minLabel, maxLabel].filter(Boolean).join(' en ');
+        const medLabel = appState.maxMedianSec < 900 ? `mediaan ≤ ${formatSecondsToLapTime(appState.maxMedianSec)}` : '';
+        const rangeText = [minLabel, maxLabel, medLabel].filter(Boolean).join(' en ');
 
         showStateBox(
           'empty',
           'Geen karts gevonden binnen deze selectie',
           rangeText
-            ? `Geen enkele kart reed op deze selectie ${rangeText}${minLapsRequired > 1 ? ` (min. ${minLapsRequired} rondes)` : ''}. Pas je tijdgrenzen, kartrange, min. rondes, uitsluitlijst of dag aan.`
+            ? `Geen enkele kart voldoet op deze selectie aan ${rangeText}${minLapsRequired > 1 ? ` (min. ${minLapsRequired} rondes)` : ''}. Pas je tijdgrenzen, max mediaan, kartrange, min. rondes, uitsluitlijst of dag aan.`
             : 'Geen resultaten voor deze selectie.'
         );
         document.getElementById('stateActions').classList.add('hidden');
@@ -1447,6 +1470,10 @@
         renderExcludeKartList();
       }
       if (id === 'settingsModal') {
+        document.getElementById('maxMedianInput').value = appState.maxMedianSec < 900
+          ? formatPresetShort(appState.maxMedianSec)
+          : '';
+
         document.getElementById('presetMax1Input').value = formatPresetShort(appState.maxPresets[0]);
         document.getElementById('presetMax2Input').value = formatPresetShort(appState.maxPresets[1]);
         document.getElementById('presetMax3Input').value = formatPresetShort(appState.maxPresets[2]);
@@ -1463,6 +1490,19 @@
     }
 
     function saveSettings() {
+      const rawMaxMedian = document.getElementById('maxMedianInput').value.trim();
+      if (!rawMaxMedian) {
+        appState.maxMedianSec = 999;
+      } else {
+        const parsedMed = parseLapTimeToSeconds(rawMaxMedian);
+        if (parsedMed !== null && parsedMed > 0) {
+          appState.maxMedianSec = parsedMed;
+        } else {
+          showToast('Ongeldige max mediaan; gebruik bijv. 1:09,00 of laat leeg');
+          return;
+        }
+      }
+
       const parsedMax = [
         parseLapTimeToSeconds(document.getElementById('presetMax1Input').value),
         parseLapTimeToSeconds(document.getElementById('presetMax2Input').value),
@@ -1484,14 +1524,16 @@
         maxPresets: newMaxPresets,
         minPresets: newMinPresets
       }));
+      saveFilterState();
 
       renderPresetButtons();
       closeModal('settingsModal');
       renderLeaderboard();
-      showToast('Voorsteltijden opgeslagen');
+      showToast('Instellingen opgeslagen');
     }
 
     function resetSettings() {
+      appState.maxMedianSec = 999;
       appState.maxPresets = [...DEFAULT_MAX_PRESETS];
       appState.minPresets = [...DEFAULT_MIN_PRESETS];
 
@@ -1500,6 +1542,7 @@
         minPresets: [...DEFAULT_MIN_PRESETS]
       }));
 
+      document.getElementById('maxMedianInput').value = '';
       document.getElementById('presetMax1Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[0]);
       document.getElementById('presetMax2Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[1]);
       document.getElementById('presetMax3Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[2]);
@@ -1507,9 +1550,10 @@
       document.getElementById('presetMin2Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[1]);
       document.getElementById('presetMin3Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[2]);
 
+      saveFilterState();
       renderPresetButtons();
       renderLeaderboard();
-      showToast('Standaard voorsteltijden hersteld');
+      showToast('Standaard instellingen hersteld');
     }
 
     function showToast(msg) {
