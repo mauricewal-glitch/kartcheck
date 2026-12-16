@@ -57,6 +57,14 @@ function extractPageDate(bodyText, fallbackDateObj) {
     await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
     await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 10000 }).catch(() => {});
 
+    async function clickSafeBackIfVisible() {
+      const terug = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
+      if (await terug.isVisible({ timeout: 800 }).catch(() => false)) {
+        await terug.click({ timeout: 2500 }).catch(() => {});
+        await page.waitForTimeout(350);
+      }
+    }
+
     async function resetCalendarToCurrentMonth() {
       const todayBtn = page.locator(
         '.e-calendar .e-today, button[title*="Today"], button[aria-label*="Today"], button[title*="Vandaag"], button[aria-label*="Vandaag"]'
@@ -124,7 +132,7 @@ function extractPageDate(bodyText, fallbackDateObj) {
           await page.waitForFunction(
             (prevTxt) => {
               const curr = document.body.innerText;
-              return curr !== prevTxt || curr.includes('POS');
+              return curr !== prevTxt || /\d{2}:\d{2}\s*-\s*Heat\s*\d+/i.test(curr) || curr.includes('POS');
             },
             beforeText,
             { timeout: 3000 }
@@ -137,22 +145,19 @@ function extractPageDate(bodyText, fallbackDateObj) {
       return false;
     }
 
-    async function ensureDayOverview(targetDate) {
-      const terug = page.locator('text=Ga terug').first();
-      if (await terug.isVisible().catch(() => false)) {
-        await terug.click();
-        await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-        await page.waitForTimeout(250);
-      }
-      return await openDay(targetDate);
-    }
-
     for (let i = 0; i <= 14; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
       const loopDatumStr = formatNlDate(d);
 
-      if (!(await ensureDayOverview(d))) {
+      await clickSafeBackIfVisible();
+      if (!(await page.locator('td, [role="gridcell"]').first().isVisible({ timeout: 1500 }).catch(() => false))) {
+        await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' }).catch(() => {});
+        await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 8000 }).catch(() => {});
+        currentCalendarMonthOffset = 0;
+      }
+
+      if (!(await openDay(d))) {
         console.warn(`Dag ${loopDatumStr} niet zichtbaar in kalender.`);
         continue;
       }
@@ -170,9 +175,13 @@ function extractPageDate(bodyText, fallbackDateObj) {
         const heatNumMatch = label.match(/Heat\s*(\d+)/i);
         const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
-        await ensureDayOverview(d);
+        let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+        if ((await matchingEls.count().catch(() => 0)) === 0) {
+          await clickSafeBackIfVisible();
+          await openDay(d);
+          matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+        }
 
-        const matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
         let clicked = false;
         const count = await matchingEls.count();
         for (let idx = count - 1; idx >= 0; idx--) {
@@ -218,6 +227,8 @@ function extractPageDate(bodyText, fallbackDateObj) {
         } else {
           console.warn(`Geen geldige heatdata voor ${loopDatumStr} | ${label}`);
         }
+
+        await clickSafeBackIfVisible();
       }
     }
 
