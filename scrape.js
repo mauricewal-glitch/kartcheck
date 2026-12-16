@@ -16,6 +16,13 @@ const MAANDEN = {
   december: '12'
 };
 
+function formatNlDate(dateObj) {
+  const dd = String(dateObj.getDate()).padStart(2, '0');
+  const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const yyyy = dateObj.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+
 function extractPageDate(bodyText, fallbackDateObj) {
   const nlMatch = bodyText.match(
     /\b(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s+(\d{1,2})\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b/i
@@ -34,11 +41,7 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return `${dag}-${maand}-${jaar}`;
   }
 
-  return fallbackDateObj.toLocaleDateString('nl-NL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  });
+  return formatNlDate(fallbackDateObj);
 }
 
 (async () => {
@@ -106,6 +109,7 @@ function extractPageDate(bodyText, fallbackDateObj) {
         }
       }
 
+      const beforeText = await page.evaluate(() => document.body.innerText);
       const cells = page.locator('td, [role="gridcell"]');
       const count = await cells.count();
 
@@ -118,9 +122,14 @@ function extractPageDate(bodyText, fallbackDateObj) {
         if (new RegExp(`^${dag}$`).test(txt) && await cell.isVisible().catch(() => false)) {
           await cell.click({ force: true });
           await page.waitForFunction(
-            () => /\d{2}:\d{2}\s*-\s*Heat\s*\d+/i.test(document.body.innerText) || document.body.innerText.includes('POS'),
+            (prevTxt) => {
+              const curr = document.body.innerText;
+              return curr !== prevTxt || curr.includes('POS');
+            },
+            beforeText,
             { timeout: 3000 }
           ).catch(() => {});
+          await page.waitForTimeout(250);
           return true;
         }
       }
@@ -128,18 +137,22 @@ function extractPageDate(bodyText, fallbackDateObj) {
       return false;
     }
 
+    async function ensureDayOverview(targetDate) {
+      const terug = page.locator('text=Ga terug').first();
+      if (await terug.isVisible().catch(() => false)) {
+        await terug.click();
+        await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
+        await page.waitForTimeout(250);
+      }
+      return await openDay(targetDate);
+    }
+
     for (let i = 0; i <= 14; i++) {
       const d = new Date();
       d.setDate(d.getDate() - i);
-      const loopDatumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      const loopDatumStr = formatNlDate(d);
 
-      const terugStart = page.locator('text=Ga terug').first();
-      if (await terugStart.isVisible().catch(() => false)) {
-        await terugStart.click();
-        await page.locator('td, [role="gridcell"]').first().waitFor({ state: 'visible', timeout: 5000 }).catch(() => {});
-      }
-
-      if (!(await openDay(d))) {
+      if (!(await ensureDayOverview(d))) {
         console.warn(`Dag ${loopDatumStr} niet zichtbaar in kalender.`);
         continue;
       }
@@ -157,17 +170,9 @@ function extractPageDate(bodyText, fallbackDateObj) {
         const heatNumMatch = label.match(/Heat\s*(\d+)/i);
         const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
-        let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
-        if ((await matchingEls.count().catch(() => 0)) === 0) {
-          const terug = page.locator('text=Ga terug').first();
-          if (await terug.isVisible().catch(() => false)) {
-            await terug.click();
-            await page.waitForTimeout(400);
-          }
-          await openDay(d);
-          matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
-        }
+        await ensureDayOverview(d);
 
+        const matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
         let clicked = false;
         const count = await matchingEls.count();
         for (let idx = count - 1; idx >= 0; idx--) {
@@ -204,7 +209,7 @@ function extractPageDate(bodyText, fallbackDateObj) {
 
         if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
           const echteDatumStr = extractPageDate(bodyText, d);
-          const key = `${echteDatumStr}|${label}`;
+          const key = `${echteDatumStr}|${label}|${currentUrl}`;
 
           if (!seenBlocks.has(key)) {
             seenBlocks.add(key);
@@ -212,12 +217,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
           }
         } else {
           console.warn(`Geen geldige heatdata voor ${loopDatumStr} | ${label}`);
-        }
-
-        const terug = page.locator('text=Ga terug').first();
-        if (await terug.isVisible().catch(() => false)) {
-          await terug.click();
-          await page.waitForTimeout(350);
         }
       }
     }
