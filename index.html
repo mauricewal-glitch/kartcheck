@@ -292,12 +292,12 @@
       </div>
 
       <div class="space-y-3">
-        <!-- Max mediaan filter -->
+        <!-- Max mediaan voor berekening -->
         <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
           <div class="flex items-center justify-between gap-2">
             <div>
               <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Max mediaan (snelle rondes)</div>
-              <div class="text-[11px] text-slate-400">Verberg karts met een mediaan boven deze grens (leeg = uit).</div>
+              <div class="text-[11px] text-slate-400">Rondes boven deze grens tellen niet mee voor de mediaan (leeg = alle rondes).</div>
             </div>
             <input id="maxMedianInput" type="text" placeholder="Bijv. 1:09,00"
               class="w-28 bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-right shrink-0" />
@@ -446,7 +446,7 @@
       if (timesPill) {
         const minStr = appState.minThresholdSec > 0 ? `≥ ${formatPresetShort(appState.minThresholdSec)}` : 'geen min';
         const maxStr = appState.thresholdSec < 900 ? `< ${formatPresetShort(appState.thresholdSec)}` : 'alles';
-        const medStr = appState.maxMedianSec < 900 ? ` • med < ${formatPresetShort(appState.maxMedianSec)}` : '';
+        const medStr = appState.maxMedianSec < 900 ? ` • med ≤ ${formatPresetShort(appState.maxMedianSec)}` : '';
         timesPill.textContent = `• ${minStr} / ${maxStr}${medStr}`;
       }
 
@@ -1273,28 +1273,33 @@
 
       let karts = [...kartMap.values()].map(k => {
         const sortedActualLaps = [...k.actualLapTimes].sort((a, b) => a - b);
+        const lapsForMedian = appState.maxMedianSec < 900
+          ? sortedActualLaps.filter(lapSec => lapSec <= appState.maxMedianSec)
+          : sortedActualLaps;
+
         const top3 = sortedActualLaps.slice(0, 3);
         const avgTop3Sec = top3.length > 0
           ? top3.reduce((acc, v) => acc + v, 0) / top3.length
           : k.bestSec;
-        const medianSec = sortedActualLaps.length > 0
-          ? calculateMedian(sortedActualLaps)
-          : k.bestSec;
-        const spreadFromBestSec = Math.max(0, medianSec - k.bestSec);
+
+        const medianSec = lapsForMedian.length > 0
+          ? calculateMedian(lapsForMedian)
+          : (appState.maxMedianSec < 900 ? Infinity : (sortedActualLaps.length > 0 ? calculateMedian(sortedActualLaps) : k.bestSec));
+
+        const spreadFromBestSec = isFinite(medianSec)
+          ? Math.max(0, medianSec - k.bestSec)
+          : Infinity;
 
         return {
           ...k,
           uniqueHeatsCount: k.uniqueHeatKeys.size,
           fastLapsCount: k.actualFastLapsCount,
+          medianLapsCount: lapsForMedian.length,
           avgTop3Sec,
           medianSec,
           spreadFromBestSec
         };
       });
-
-      if (appState.maxMedianSec < 900) {
-        karts = karts.filter(k => k.medianSec <= appState.maxMedianSec);
-      }
 
       if (hasKartFilter) {
         karts = karts.filter(k => matchesKartFilter(k.kartNummer));
@@ -1328,14 +1333,13 @@
         container.innerHTML = '';
         const maxLabel = appState.thresholdSec < 900 ? `onder ${formatSecondsToLapTime(appState.thresholdSec)}` : '';
         const minLabel = appState.minThresholdSec > 0 ? `boven ${formatSecondsToLapTime(appState.minThresholdSec)}` : '';
-        const medLabel = appState.maxMedianSec < 900 ? `mediaan ≤ ${formatSecondsToLapTime(appState.maxMedianSec)}` : '';
-        const rangeText = [minLabel, maxLabel, medLabel].filter(Boolean).join(' en ');
+        const rangeText = [minLabel, maxLabel].filter(Boolean).join(' en ');
 
         showStateBox(
           'empty',
           'Geen karts gevonden binnen deze selectie',
           rangeText
-            ? `Geen enkele kart voldoet op deze selectie aan ${rangeText}${minLapsRequired > 1 ? ` (min. ${minLapsRequired} rondes)` : ''}. Pas je tijdgrenzen, max mediaan, kartrange, min. rondes, uitsluitlijst of dag aan.`
+            ? `Geen enkele kart reed op deze selectie ${rangeText}${minLapsRequired > 1 ? ` (min. ${minLapsRequired} rondes)` : ''}. Pas je tijdgrenzen, kartrange, min. rondes, uitsluitlijst of dag aan.`
             : 'Geen resultaten voor deze selectie.'
         );
         document.getElementById('stateActions').classList.add('hidden');
@@ -1360,7 +1364,9 @@
               : 'bg-track-800 text-slate-400 font-bold';
 
         const sortedRuns = [...k.runs].sort((a, b) => a.bestValidSec - b.bestValidSec);
-        const spreadFormatted = `+${k.spreadFromBestSec.toFixed(2).replace('.', ',')}s`;
+        const spreadFormatted = isFinite(k.spreadFromBestSec)
+          ? `+${k.spreadFromBestSec.toFixed(2).replace('.', ',')}s`
+          : '-';
         const shortHeatInfo = k.bestHeatInfo.replace(/\bHeat\s*/i, 'H');
 
         return `
