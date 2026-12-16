@@ -1,6 +1,8 @@
 const { chromium } = require('playwright');
 const fs = require('fs');
 
+const MAX_DAYS_RETENTION = 14; // Maximaal 2 weken bewaren
+
 const MAANDEN = {
   januari: '01',
   februari: '02',
@@ -16,8 +18,72 @@ const MAANDEN = {
   december: '12'
 };
 
+function formatNlDate(dateObj) {
+  const dd = String(dateObj.getDate()).padStart(2, '0');
+  const mm = String(dateObj.getMonth() + 1).padStart(2, '0');
+  const yyyy = dateObj.getFullYear();
+  return `${dd}-${mm}-${yyyy}`;
+}
+
+function parseNlDate(dateStr) {
+  const m = String(dateStr || '').match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (!m) return null;
+  return new Date(parseInt(m[3], 10), parseInt(m[2], 10) - 1, parseInt(m[1], 10));
+}
+
+function isWithinRetentionWindow(dateStr, maxDays = MAX_DAYS_RETENTION) {
+  const d = parseNlDate(dateStr);
+  if (!d) return false;
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+  const diffDays = Math.floor((today - d) / (1000 * 60 * 60 * 24));
+  return diffDays >= 0 && diffDays < maxDays;
+}
+
+function loadExistingHeats(filePath) {
+  const existingBlocks = [];
+  const existingKeys = new Set();
+
+  if (!fs.existsSync(filePath)) {
+    return { existingBlocks, existingKeys };
+  }
+
+  const raw = fs.readFileSync(filePath, 'utf8').trim();
+  if (!raw) {
+    return { existingBlocks, existingKeys };
+  }
+
+  const blocks = raw.split(/\n---+\n/);
+  for (const block of blocks) {
+    const trimmed = block.trim();
+    if (!trimmed) continue;
+
+    const lines = trimmed.split(/\r?\n/);
+    const firstLine = (lines[0] || '').trim();
+    const dateMatch = firstLine.match(/^(\d{2}-\d{2}-\d{4})/);
+
+    // Sla blokken over die ouder zijn dan 2 weken (14 dagen)
+    if (dateMatch && !isWithinRetentionWindow(dateMatch[1])) {
+      continue;
+    }
+
+    existingBlocks.push(trimmed);
+
+    const urlLine = lines.find(l => /^URL:\s*\S+/i.test(l.trim()));
+    const url = urlLine ? urlLine.replace(/^URL:\s*/i, '').trim() : '';
+
+    if (firstLine) {
+      existingKeys.add(firstLine);
+      if (url) {
+        existingKeys.add(`${firstLine}|${url}`);
+      }
+    }
+  }
+
+  return { existingBlocks, existingKeys };
+}
+
 function extractPageDate(bodyText, fallbackDateObj) {
-  // Zoek naar patronen zoals "zondag 13 december" op de heatpagina
   const nlMatch = bodyText.match(
     /\b(?:maandag|dinsdag|woensdag|donderdag|vrijdag|zaterdag|zondag)\s+(\d{1,2})\s+(januari|februari|maart|april|mei|juni|juli|augustus|september|oktober|november|december)\b/i
   );
@@ -27,7 +93,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
     const maand = MAANDEN[nlMatch[2].toLowerCase()];
     let jaar = fallbackDateObj.getFullYear();
 
-    // Jaarwisseling opvangen (bijv. scraping in januari voor december)
     const now = new Date();
     if (parseInt(maand, 10) > now.getMonth() + 2) {
       jaar = now.getFullYear() - 1;
@@ -36,22 +101,21 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return `${dag}-${maand}-${jaar}`;
   }
 
-  // Fallback naar de lusdatum
-  return fallbackDateObj.toLocaleDateString('nl-NL', {
-    day: '2-digit',
-    month: '2-digit',
-    year: 'numeric'
-  });
+  return formatNlDate(fallbackDateObj);
 }
 
 (async () => {
+  const { existingBlocks, existingKeys } = loadExistingHeats('heats.txt');
+  const out = [...existingBlocks];
+  const seenBlocks = new Set(existingKeys);
+  let newlyAddedCount = 0;
+
+  console.log(`Bestaande heats binnen 2 weken geladen: ${existingBlocks.length}`);
+
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
   await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
-
-  const out = [];
-  const seenBlocks = new Set();
 
   async function openDay(targetDate) {
     const now = new Date();
@@ -92,15 +156,15 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return false;
   }
 
-  // i = 0 neemt ook vandaag mee; gebruik i = 1 als je vandaag wilt overslaan
-  for (let i = 0; i <= 14; i++) {
+  // Maximaal 14 dagen terug (vandaag + 13 eerdere dagen = 2 weken)
+  for (let i = 0; i < MAX_DAYS_RETENTION; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    const loopDatumStr = d.toLocaleDateString('nl-NL', { day: '2-digit', month: '2-digit', year: 'numeric' });
+    const loopDatumStr = formatNlDate(d);
 
-    const terugStart = page.locator('text=Ga terug').first();
-    if (await terugStart.isVisible().catch(() => false)) {
-      await terugStart.click();
+    const terugStart = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
+    if (await terugStart.isVisible({ timeout: 800 }).catch(() => false)) {
+      await terugStart.click({ timeout: 2500 }).catch(() => {});
       await page.waitForTimeout(800);
     }
 
@@ -116,17 +180,19 @@ function extractPageDate(bodyText, fallbackDateObj) {
     });
 
     const uniqueLabels = [...new Set(rawLabels)];
-    console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden`, uniqueLabels);
+    const missingLabels = uniqueLabels.filter(label => !seenBlocks.has(`${loopDatumStr} | ${label}`));
 
-    for (const label of uniqueLabels) {
+    console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden, ${missingLabels.length} nieuw`);
+
+    for (const label of missingLabels) {
       const heatNumMatch = label.match(/Heat\s*(\d+)/i);
       const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
 
       let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
       if ((await matchingEls.count().catch(() => 0)) === 0) {
-        const terug = page.locator('text=Ga terug').first();
-        if (await terug.isVisible().catch(() => false)) {
-          await terug.click();
+        const terug = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
+        if (await terug.isVisible({ timeout: 800 }).catch(() => false)) {
+          await terug.click({ timeout: 2500 }).catch(() => {});
           await page.waitForTimeout(800);
         }
         await openDay(d);
@@ -165,19 +231,21 @@ function extractPageDate(bodyText, fallbackDateObj) {
       });
 
       if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
-        // Gebruik de echte datum van de heatpagina zelf
         const echteDatumStr = extractPageDate(bodyText, d);
-        const key = `${echteDatumStr}|${label}`;
+        const headerKey = `${echteDatumStr} | ${label}`;
+        const fullKey = `${headerKey}|${currentUrl}`;
 
-        if (!seenBlocks.has(key)) {
-          seenBlocks.add(key);
-          out.push(`${echteDatumStr} | ${label}\nURL: ${currentUrl}\n${bodyText}`);
+        if (isWithinRetentionWindow(echteDatumStr) && !seenBlocks.has(headerKey) && !seenBlocks.has(fullKey)) {
+          seenBlocks.add(headerKey);
+          seenBlocks.add(fullKey);
+          out.push(`${headerKey}\nURL: ${currentUrl}\n${bodyText}`);
+          newlyAddedCount++;
         }
       }
 
-      const terug = page.locator('text=Ga terug').first();
-      if (await terug.isVisible().catch(() => false)) {
-        await terug.click();
+      const terug = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
+      if (await terug.isVisible({ timeout: 800 }).catch(() => false)) {
+        await terug.click({ timeout: 2500 }).catch(() => {});
         await page.waitForTimeout(700);
       }
     }
@@ -189,5 +257,5 @@ function extractPageDate(bodyText, fallbackDateObj) {
     fs.writeFileSync('heats.txt', out.join('\n---\n'), 'utf8');
   }
 
-  console.log('Opgeslagen unieke heats:', out.length);
+  console.log(`Nieuw toegevoegd: ${newlyAddedCount} | Totaal unieke heats (max 2 weken): ${out.length}`);
 })();
