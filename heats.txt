@@ -4475,3 +4475,13 @@ Download
 POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8
 1	13	Trykv	1:07,90	1:11,68	1:08,77	1:08,80	1:08,69	1:08,69	1:07,90	1:09,08	1:08,41
 2	27	Neumeyer	1:10,34	1:13,84	1:11,08	1:11,44	1:10,58	1:10,83	1:10,81	1:10,34	1:10,50
+---
+16-12-2026 | 19:15 - Heat 42
+URL: https://reserveren.vanderende.com/heat-results/CFBD355E36CD474DB7B06E7B015771E8
+HEAT 42
+woensdag 16 december 19:15
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8
+1	30	Trykv	1:08,54	1:10,73	1:09,62	1:09,56	1:08,98	1:08,91	1:09,47	1:09,19	1:08,54
+2	28	Neumeyer	1:09,66	1:11,63	1:11,09	1:10,58	1:10,50	1:10,11	1:09,80	1:09,66	1:10,04
