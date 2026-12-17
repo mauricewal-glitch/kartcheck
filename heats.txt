@@ -4549,3 +4549,12 @@ POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8
 1	22	Test	1:05,26	1:06,72	1:06,72	1:07,05	1:05,26	4:46,23	1:06,63		
 2	34	Kale Knoepert	1:12,20	1:19,12	1:12,20	1:12,87	1:14,16	1:33,81	1:13,55	1:12,25	
 3	11	Koning Toto	1:12,30	1:17,00	1:12,95	1:20,56	1:12,30	1:13,45	1:14,58	1:23,69	1:22,44
+---
+16-12-2026 | 22:15 - Heat 54
+URL: https://reserveren.vanderende.com/heat-results/3AF81DE9C57C4323B67629ADE5157888
+HEAT 54
+woensdag 16 december 22:15
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3
+1	22	Test	1:05,41	1:05,65	1:09,19	1:05,41
