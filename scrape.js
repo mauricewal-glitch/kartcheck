@@ -236,6 +236,8 @@ function normalizeHeatLabel(raw) {
         await returnToDayList(d, true);
       }
 
+      const urlBefore = page.url();
+
       const clickResult = await page.evaluate(({ timePadded, timeShort, title }) => {
         const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
         const targetTitle = norm(title);
@@ -265,18 +267,17 @@ function normalizeHeatLabel(raw) {
         continue;
       }
 
-      const urlBefore = page.url();
       await page.waitForFunction(
         prev => window.location.href !== prev && window.location.pathname.includes('/heat-results/'),
         urlBefore,
-        { timeout: 3500 }
+        { timeout: 4000 }
       ).catch(() => {});
       await page.waitForTimeout(800);
 
       const currentUrl = page.url();
       if (currentUrl === urlBefore) {
         console.warn(`Overgeslagen ${loopDatumStr} | ${label}: URL niet veranderd (${currentUrl}).`);
-        await returnToDayList(d, isPastDay);
+        await returnToDayList(d, true);
         continue;
       }
 
@@ -303,7 +304,7 @@ function normalizeHeatLabel(raw) {
         console.warn(`Geen POS-tabel gevonden voor ${loopDatumStr} | ${label} (${currentUrl}).`);
       }
 
-      await returnToDayList(d, isPastDay);
+      await returnToDayList(d, isPastDay || page.url().includes('/heat-results/'));
     }
   }
 
