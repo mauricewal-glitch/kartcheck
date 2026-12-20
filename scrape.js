@@ -2,6 +2,7 @@ const { chromium } = require('playwright');
 const fs = require('fs');
 
 const MAX_DAYS_RETENTION = 14; // Maximaal 2 weken bewaren
+const BASE_URL = 'https://reserveren.vanderende.com/heat-results';
 
 const MAANDEN = {
   januari: '01',
@@ -119,13 +120,14 @@ function normalizeHeatLabel(raw) {
   const { existingBlocks, existingKeys } = loadExistingHeats('heats.txt');
   const out = [...existingBlocks];
   const seenBlocks = new Set(existingKeys);
+  const seenHeatUrls = new Set();
   let newlyAddedCount = 0;
 
   console.log(`Bestaande heats binnen 2 weken geladen: ${existingBlocks.length}`);
 
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width: 1280, height: 900 } });
-  await page.goto('https://reserveren.vanderende.com/heat-results', { waitUntil: 'domcontentloaded' });
+  await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(2000);
 
   async function openDay(targetDate) {
@@ -167,13 +169,16 @@ function normalizeHeatLabel(raw) {
     return false;
   }
 
-  async function returnToDayList(targetDate, isPastDay) {
+  async function returnToDayList(targetDate, forceReloadList = false) {
     const terug = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
     if (await terug.isVisible({ timeout: 1200 }).catch(() => false)) {
       await terug.click({ timeout: 2500 }).catch(() => {});
       await page.waitForTimeout(800);
     }
-    if (isPastDay) {
+
+    if (forceReloadList || page.url().includes('/heat-results/')) {
+      await page.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+      await page.waitForTimeout(1500);
       await openDay(targetDate);
     }
   }
@@ -184,89 +189,100 @@ function normalizeHeatLabel(raw) {
     const loopDatumStr = formatNlDate(d);
     const isPastDay = i > 0;
 
-    const terugStart = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
-    if (await terugStart.isVisible({ timeout: 800 }).catch(() => false)) {
-      await terugStart.click({ timeout: 2500 }).catch(() => {});
-      await page.waitForTimeout(800);
-    }
-
+    await returnToDayList(d, page.url().includes('/heat-results/'));
     if (!(await openDay(d))) {
       console.warn(`Dag ${loopDatumStr} niet zichtbaar in kalender.`);
       continue;
     }
 
-    const rawLabels = await page.evaluate(() => {
-      const els = [...document.querySelectorAll('a,button,[role="button"],tr,div,span')];
-      return els.map(e => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim());
+    const heatItems = await page.evaluate(() => {
+      const norm = s => (s || '').replace(/\s+/g, ' ').trim();
+      const results = [];
+      const els = [...document.querySelectorAll('a, button, [role="button"], tr, div, span')];
+
+      for (const el of els) {
+        const txt = norm(el.innerText || el.textContent);
+        if (!txt || txt.length > 120) continue;
+        if (!/^(\d{1,2}:\d{2})\s*-\s*(Heat\s+.+)$/i.test(txt)) continue;
+
+        const link = el.tagName === 'A' ? el : el.querySelector('a[href]');
+        const href = link ? link.getAttribute('href') || '' : (el.getAttribute('href') || '');
+        results.push({ text: txt, href });
+      }
+      return results;
     });
 
-    const uniqueLabels = [...new Set(rawLabels.map(normalizeHeatLabel).filter(Boolean))];
-    const missingLabels = uniqueLabels.filter(label => !seenBlocks.has(`${loopDatumStr} | ${label}`));
+    const uniqueMap = new Map();
+    for (const item of heatItems) {
+      const label = normalizeHeatLabel(item.text);
+      if (!label) continue;
+      if (!uniqueMap.has(label) || (!uniqueMap.get(label).href && item.href)) {
+        uniqueMap.set(label, { label, href: item.href });
+      }
+    }
 
-    console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden, ${missingLabels.length} nieuw`);
+    const uniqueItems = [...uniqueMap.values()];
+    const missingItems = uniqueItems.filter(item => !seenBlocks.has(`${loopDatumStr} | ${item.label}`));
 
-    for (const label of missingLabels) {
+    console.log(`${loopDatumStr}: ${uniqueItems.length} heats gevonden, ${missingItems.length} nieuw`);
+
+    for (const item of missingItems) {
+      const { label } = item;
       const match = label.match(/^(\d{2}:\d{2})\s*-\s*(.+)$/);
       const timePadded = match ? match[1] : '';
       const timeShort = timePadded ? `${parseInt(timePadded.split(':')[0], 10)}:${timePadded.split(':')[1]}` : '';
       const title = match ? match[2] : label;
 
-      const tryClickHeat = async () => {
-        return await page.evaluate(({ timePadded, timeShort, title }) => {
-          const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
-          const targetTitle = norm(title);
-
-          const clickableSelector = 'a, button, [role="button"], tr';
-          const nodes = [...document.querySelectorAll(clickableSelector)];
-
-          const scoreNode = (el) => {
-            const txt = norm(el.innerText || el.textContent);
-            if (!txt || txt.length > 220) return -1;
-
-            const hasTime =
-              (timePadded && txt.includes(timePadded)) ||
-              (timeShort && txt.includes(timeShort));
-            if (!hasTime) return -1;
-            if (!txt.includes(targetTitle)) return -1;
-
-            let score = 10;
-            if (el.tagName === 'A' || el.tagName === 'BUTTON') score += 4;
-            if (el.tagName === 'TR') score += 2;
-            return score;
-          };
-
-          const ranked = nodes
-            .map(el => ({ el, score: scoreNode(el) }))
-            .filter(x => x.score > 0)
-            .sort((a, b) => b.score - a.score);
-
-          if (ranked.length === 0) return false;
-          const best = ranked[0].el;
-          best.scrollIntoView({ block: 'center', inline: 'nearest' });
-          best.click();
-          return true;
-        }, { timePadded, timeShort, title });
-      };
-
-      let clicked = await tryClickHeat();
-
-      if (!clicked) {
+      if (page.url().includes('/heat-results/')) {
         await returnToDayList(d, true);
-        clicked = await tryClickHeat();
       }
 
-      if (!clicked) {
-        console.warn(`Kon element voor ${loopDatumStr} | ${label} niet aanklikken (${page.url()}).`);
+      const clickResult = await page.evaluate(({ timePadded, timeShort, title }) => {
+        const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
+        const targetTitle = norm(title);
+
+        const candidates = [...document.querySelectorAll('a, button, [role="button"]')].filter(el => {
+          const txt = norm(el.innerText || el.textContent);
+          if (!txt || txt.length > 140) return false;
+          const hasTime = (timePadded && txt.includes(timePadded)) || (timeShort && txt.includes(timeShort));
+          return hasTime && txt.includes(targetTitle);
+        });
+
+        // Kies het kleinste (meest specifieke) element dat matcht
+        candidates.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
+        const best = candidates[0];
+        if (!best) return { clicked: false, href: '' };
+
+        const href = best.tagName === 'A'
+          ? (best.getAttribute('href') || '')
+          : (best.querySelector('a[href]')?.getAttribute('href') || '');
+
+        best.scrollIntoView({ block: 'center', inline: 'nearest' });
+        best.click();
+        return { clicked: true, href };
+      }, { timePadded, timeShort, title });
+
+      if (!clickResult.clicked) {
+        console.warn(`Kon element voor ${loopDatumStr} | ${label} niet vinden.`);
         continue;
       }
 
+      const urlBefore = page.url();
       await page.waitForFunction(
-        () => window.location.pathname.includes('/heat-results/') || /\bPOS\b/i.test(document.body.innerText || ''),
-        { timeout: 4000 }
+        prev => window.location.href !== prev && window.location.pathname.includes('/heat-results/'),
+        urlBefore,
+        { timeout: 3500 }
       ).catch(() => {});
       await page.waitForTimeout(600);
 
       const currentUrl = page.url();
+      if (currentUrl === urlBefore || seenHeatUrls.has(currentUrl)) {
+        console.warn(`Overgeslagen ${loopDatumStr} | ${label}: geen unieke heat-URL (${currentUrl}).`);
+        await returnToDayList(d, isPastDay);
+        continue;
+      }
+
+      seenHeatUrls.add(currentUrl);
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText || '';
