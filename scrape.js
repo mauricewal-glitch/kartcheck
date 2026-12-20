@@ -215,20 +215,21 @@ function normalizeHeatLabel(raw) {
         return await page.evaluate(({ timePadded, timeShort, title }) => {
           const norm = s => (s || '').replace(/\s+/g, ' ').trim().toLowerCase();
           const targetTitle = norm(title);
-          const shortTitle = targetTitle.replace(/^heat\s+/, '');
 
-          const clickableSelector = 'a, button, [role="button"], tr, [onclick]';
+          const clickableSelector = 'a, button, [role="button"], tr';
           const nodes = [...document.querySelectorAll(clickableSelector)];
 
           const scoreNode = (el) => {
             const txt = norm(el.innerText || el.textContent);
             if (!txt || txt.length > 220) return -1;
-            const hasTitle = txt.includes(targetTitle) || (shortTitle && txt.includes(shortTitle));
-            if (!hasTitle) return -1;
+
+            const hasTime =
+              (timePadded && txt.includes(timePadded)) ||
+              (timeShort && txt.includes(timeShort));
+            if (!hasTime) return -1;
+            if (!txt.includes(targetTitle)) return -1;
 
             let score = 10;
-            if (timePadded && txt.includes(timePadded)) score += 5;
-            if (timeShort && txt.includes(timeShort)) score += 5;
             if (el.tagName === 'A' || el.tagName === 'BUTTON') score += 4;
             if (el.tagName === 'TR') score += 2;
             return score;
