@@ -62,7 +62,6 @@ function loadExistingHeats(filePath) {
     const firstLine = (lines[0] || '').trim();
     const dateMatch = firstLine.match(/^(\d{2}-\d{2}-\d{4})/);
 
-    // Sla blokken over die ouder zijn dan 2 weken (14 dagen)
     if (dateMatch && !isWithinRetentionWindow(dateMatch[1])) {
       continue;
     }
@@ -102,6 +101,18 @@ function extractPageDate(bodyText, fallbackDateObj) {
   }
 
   return formatNlDate(fallbackDateObj);
+}
+
+function normalizeHeatLabel(raw) {
+  const cleaned = String(raw || '').replace(/\s+/g, ' ').trim();
+  const m = cleaned.match(/^(\d{1,2}:\d{2})\s*-\s*(Heat\s+.+)$/i);
+  if (!m) return null;
+  const [hh, mm] = m[1].split(':');
+  const timeNorm = `${String(parseInt(hh, 10)).padStart(2, '0')}:${mm}`;
+  const titleNorm = m[2].replace(/\s+/g, ' ').trim();
+  const label = `${timeNorm} - ${titleNorm}`;
+  if (label.length > 90) return null;
+  return label;
 }
 
 (async () => {
@@ -156,7 +167,6 @@ function extractPageDate(bodyText, fallbackDateObj) {
     return false;
   }
 
-  // Maximaal 14 dagen terug (vandaag + 13 eerdere dagen = 2 weken)
   for (let i = 0; i < MAX_DAYS_RETENTION; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
@@ -174,21 +184,29 @@ function extractPageDate(bodyText, fallbackDateObj) {
     }
 
     const rawLabels = await page.evaluate(() => {
-      return [...document.querySelectorAll('a,button,tr,div,span')]
-        .map(e => e.innerText.replace(/\s+/g, ' ').trim())
-        .filter(t => /^\d{2}:\d{2}\s*-\s*Heat\s*\d+$/i.test(t));
+      const els = [...document.querySelectorAll('a,button,[role="button"],tr,div,span')];
+      return els.map(e => (e.innerText || e.textContent || '').replace(/\s+/g, ' ').trim());
     });
 
-    const uniqueLabels = [...new Set(rawLabels)];
+    const normalizedLabels = rawLabels
+      .map(normalizeHeatLabel)
+      .filter(Boolean);
+
+    const uniqueLabels = [...new Set(normalizedLabels)];
     const missingLabels = uniqueLabels.filter(label => !seenBlocks.has(`${loopDatumStr} | ${label}`));
 
     console.log(`${loopDatumStr}: ${uniqueLabels.length} heats gevonden, ${missingLabels.length} nieuw`);
 
     for (const label of missingLabels) {
-      const heatNumMatch = label.match(/Heat\s*(\d+)/i);
-      const expectedHeat = heatNumMatch ? heatNumMatch[1] : '';
+      const timeAndTitle = label.replace(/^\d{2}:\d{2}\s*-\s*/, '');
 
-      let matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+      const findCandidates = async () => {
+        const clickable = page.locator('a, button, [role="button"], tr').filter({ hasText: timeAndTitle });
+        if ((await clickable.count().catch(() => 0)) > 0) return clickable;
+        return page.locator('div, span').filter({ hasText: timeAndTitle });
+      };
+
+      let matchingEls = await findCandidates();
       if ((await matchingEls.count().catch(() => 0)) === 0) {
         const terug = page.locator('a, button').filter({ hasText: /^Ga terug$/i }).first();
         if (await terug.isVisible({ timeout: 800 }).catch(() => false)) {
@@ -196,7 +214,7 @@ function extractPageDate(bodyText, fallbackDateObj) {
           await page.waitForTimeout(800);
         }
         await openDay(d);
-        matchingEls = page.locator('a,button,tr,div,span').filter({ hasText: label });
+        matchingEls = await findCandidates();
       }
 
       let clicked = false;
@@ -225,12 +243,14 @@ function extractPageDate(bodyText, fallbackDateObj) {
       const currentUrl = page.url();
 
       const bodyText = await page.evaluate(() => {
-        const txt = document.body.innerText;
-        const idx = txt.search(/HEAT\s*\d+/i);
-        return idx > -1 ? txt.slice(idx) : '';
+        const txt = document.body.innerText || '';
+        const idx = txt.search(/\bPOS\b/i);
+        if (idx === -1) return '';
+        const start = Math.max(0, txt.lastIndexOf('\n', idx - 200));
+        return txt.slice(start).trim();
       });
 
-      if (bodyText && bodyText.includes('POS') && new RegExp(`HEAT\\s*${expectedHeat}\\b`, 'i').test(bodyText)) {
+      if (bodyText && /\bPOS\b/i.test(bodyText)) {
         const echteDatumStr = extractPageDate(bodyText, d);
         const headerKey = `${echteDatumStr} | ${label}`;
         const fullKey = `${headerKey}|${currentUrl}`;
