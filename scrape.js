@@ -120,7 +120,6 @@ function normalizeHeatLabel(raw) {
   const { existingBlocks, existingKeys } = loadExistingHeats('heats.txt');
   const out = [...existingBlocks];
   const seenBlocks = new Set(existingKeys);
-  const seenHeatUrls = new Set();
   let newlyAddedCount = 0;
 
   console.log(`Bestaande heats binnen 2 weken geladen: ${existingBlocks.length}`);
@@ -248,7 +247,6 @@ function normalizeHeatLabel(raw) {
           return hasTime && txt.includes(targetTitle);
         });
 
-        // Kies het kleinste (meest specifieke) element dat matcht
         candidates.sort((a, b) => (a.innerText || '').length - (b.innerText || '').length);
         const best = candidates[0];
         if (!best) return { clicked: false, href: '' };
@@ -273,16 +271,14 @@ function normalizeHeatLabel(raw) {
         urlBefore,
         { timeout: 3500 }
       ).catch(() => {});
-      await page.waitForTimeout(600);
+      await page.waitForTimeout(800);
 
       const currentUrl = page.url();
-      if (currentUrl === urlBefore || seenHeatUrls.has(currentUrl)) {
-        console.warn(`Overgeslagen ${loopDatumStr} | ${label}: geen unieke heat-URL (${currentUrl}).`);
+      if (currentUrl === urlBefore) {
+        console.warn(`Overgeslagen ${loopDatumStr} | ${label}: URL niet veranderd (${currentUrl}).`);
         await returnToDayList(d, isPastDay);
         continue;
       }
-
-      seenHeatUrls.add(currentUrl);
 
       const bodyText = await page.evaluate(() => {
         const txt = document.body.innerText || '';
@@ -303,6 +299,8 @@ function normalizeHeatLabel(raw) {
           out.push(`${headerKey}\nURL: ${currentUrl}\n${bodyText}`);
           newlyAddedCount++;
         }
+      } else {
+        console.warn(`Geen POS-tabel gevonden voor ${loopDatumStr} | ${label} (${currentUrl}).`);
       }
 
       await returnToDayList(d, isPastDay);
