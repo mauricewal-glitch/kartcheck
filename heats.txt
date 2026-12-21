@@ -6387,3 +6387,54 @@ Download
 POS	#	Coureur	Snelste	1	2	3	4	5	6
 1	28	Luuk	1:28,79	1:45,68	1:34,44	1:31,02	1:28,79	1:30,66	1:30,91
 2	24	Stefan	1:46,65	2:26,67	1:59,54	1:53,94	1:46,65	1:48,61
+---
+21-12-2026 | 12:30 - Heat 15
+URL: https://reserveren.vanderende.com/heat-results/21675506EDBA4568BB8DD0D2F85F7D6B
+Bereikbaar op:
+ 0174 - 445000
+HEAT 15
+maandag 21 december 12:30
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15
+1	55	Rippie	34,62	53,53	41,54	39,45	39,07	38,50	36,01	35,35	34,62	34,66	34,99	35,53	35,65	35,93	35,76	37,71
+2	50	DL_6712	37,88	53,13	42,24	39,65	39,32	39,61	39,44	37,88	40,14	39,69	38,95	40,49	40,60	39,11	38,47
+---
+21-12-2026 | 12:45 - Heat 16
+URL: https://reserveren.vanderende.com/heat-results/A7D0715B96084345A85950AB6F34256F
+Bereikbaar op:
+ 0174 - 445000
+HEAT 16
+maandag 21 december 12:45
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7
+1	22	Luuk	1:21,15	1:27,26	1:24,50	1:28,93	1:23,41	1:24,22	1:21,15	1:21,37
+2	30	Stefan	1:26,16	1:34,88	1:28,87	1:27,50	1:26,16	1:26,65	1:26,25
+---
+21-12-2026 | 13:00 - Heat 17
+URL: https://reserveren.vanderende.com/heat-results/E9A01BE24E66452F8515DEC78EBB0DA0
+Bereikbaar op:
+ 0174 - 445000
+HEAT 17
+maandag 21 december 13:00
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8
+1	15	Bollus	1:11,00	1:15,29	1:13,55	1:12,93	1:12,55	1:11,58	1:12,19	1:11,22	1:11,00
+2	28	Sander	1:11,26	1:14,68	1:14,20	1:14,73	1:15,23	1:11,26	1:12,65	1:12,76	
+3	24	Elias	1:11,75	1:15,70	1:13,30	1:14,16	1:15,19	1:12,34	1:11,75	1:13,16	1:11,87
+4	16	Harry	1:12,94	1:17,81	1:15,16	1:14,76	1:13,12	1:12,94	1:13,12	1:12,95	1:13,01
+5	10	Henk	1:13,81	1:19,02	1:15,38	1:16,06	1:15,48	1:15,41	1:14,38	1:13,81
+---
+21-12-2026 | 13:15 - Heat 18
+URL: https://reserveren.vanderende.com/heat-results/69189DC3013E4735BFD948883C4C383E
+Bereikbaar op:
+ 0174 - 445000
+HEAT 18
+maandag 21 december 13:15
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8
+1	20	Jho-1981	1:10,23	1:20,08	1:11,83	1:11,72	1:12,09	1:10,93	1:10,37	1:10,41	1:10,23
+2	26	DH	1:12,01	1:21,97	1:12,48	1:12,66	1:12,01	1:37,37	1:40,55	1:12,54
