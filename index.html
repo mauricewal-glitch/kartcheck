@@ -198,6 +198,27 @@
       </div>
     </section>
 
+    <!-- Snelste rijders binnen de actieve selectie -->
+    <section id="fastestDriversSection" class="hidden bg-track-900/90 border border-slate-800 rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 flex items-center justify-between gap-2 border-b border-slate-800/70">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-racing-amber shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" />
+            </svg>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200 truncate">Snelste rijders</h2>
+            <span id="fastestDriversCountBadge" class="px-1.5 py-0.5 rounded-md bg-track-800 text-slate-300 font-mono text-[10px] font-bold">0</span>
+          </div>
+          <p id="fastestDriversSubtitle" class="text-[11px] text-slate-400 truncate mt-0.5">Op volgorde van snelste ronde</p>
+        </div>
+        <button id="toggleFastestAllBtn" type="button" onclick="toggleFastestDriversAll()"
+          class="shrink-0 px-3 py-1.5 rounded-xl bg-track-800 hover:bg-track-700 border border-slate-700 text-xs font-semibold text-slate-200 transition active:scale-95">
+          Alles
+        </button>
+      </div>
+      <ol id="fastestDriversList" class="divide-y divide-slate-800/70"></ol>
+    </section>
+
     <!-- Sorteer-balk & Statistieken -->
     <div id="statsBar" class="hidden flex-wrap items-center justify-between gap-2 px-1 pt-1 text-xs text-slate-400">
       <div id="summaryText">0 karts gevonden</div>
@@ -365,6 +386,10 @@
       return numMatch ? String(parseInt(numMatch[0], 10)) : '';
     }
 
+    function normalizeDriverKey(nameStr) {
+      return String(nameStr || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
     function calculateMedian(sortedNumbers) {
       if (!sortedNumbers || sortedNumbers.length === 0) return Infinity;
       const mid = Math.floor(sortedNumbers.length / 2);
@@ -496,11 +521,124 @@
       excludedKarts: getInitialExcludedKarts(),
       collapsed: getInitialCollapsedSections(),
       expandedKarts: new Set(),
+      showAllFastestDrivers: false,
       latestDataTime: ''
     };
 
     let githubSyncInProgress = false;
     let lastAutoSyncTs = 0;
+
+    function toggleFastestDriversAll() {
+      appState.showAllFastestDrivers = !appState.showAllFastestDrivers;
+      renderLeaderboard();
+    }
+
+    function renderFastestDrivers(filteredEntries, activeDayLabel) {
+      const section = document.getElementById('fastestDriversSection');
+      const listEl = document.getElementById('fastestDriversList');
+      const badgeEl = document.getElementById('fastestDriversCountBadge');
+      const subtitleEl = document.getElementById('fastestDriversSubtitle');
+      const toggleBtn = document.getElementById('toggleFastestAllBtn');
+
+      if (!section || !listEl || !badgeEl || !subtitleEl || !toggleBtn) return;
+
+      const driverMap = new Map();
+
+      for (const entry of filteredEntries) {
+        const cleanName = String(entry.coureur || '').trim();
+        if (!cleanName || /^onbekend$/i.test(cleanName)) continue;
+
+        const validActualLaps = entry.laps.filter(lapSec => isTimeWithinBounds(lapSec));
+        const fallbackBestValid = validActualLaps.length === 0 && isTimeWithinBounds(entry.snelsteSec)
+          ? entry.snelsteSec
+          : null;
+
+        if (validActualLaps.length === 0 && fallbackBestValid === null) continue;
+
+        const bestValidSec = validActualLaps.length > 0
+          ? Math.min(...validActualLaps)
+          : fallbackBestValid;
+
+        const key = normalizeDriverKey(cleanName);
+        if (!driverMap.has(key)) {
+          driverMap.set(key, {
+            naam: cleanName,
+            bestSec: bestValidSec,
+            bestHeat: entry.heat,
+            bestDate: entry.datum,
+            bestKart: entry.kartNummer,
+            karts: new Set([entry.kartNummer]),
+            runsCount: 0,
+            lapsCount: 0
+          });
+        }
+
+        const d = driverMap.get(key);
+        d.karts.add(entry.kartNummer);
+        d.runsCount += 1;
+        d.lapsCount += validActualLaps.length > 0 ? validActualLaps.length : 1;
+
+        if (bestValidSec < d.bestSec) {
+          d.bestSec = bestValidSec;
+          d.bestHeat = entry.heat;
+          d.bestDate = entry.datum;
+          d.bestKart = entry.kartNummer;
+        }
+      }
+
+      const drivers = [...driverMap.values()].sort((a, b) => a.bestSec - b.bestSec || b.lapsCount - a.lapsCount);
+
+      if (drivers.length === 0) {
+        section.classList.add('hidden');
+        listEl.innerHTML = '';
+        return;
+      }
+
+      const limit = 5;
+      const hasMore = drivers.length > limit;
+      const visibleDrivers = appState.showAllFastestDrivers ? drivers : drivers.slice(0, limit);
+
+      section.classList.remove('hidden');
+      badgeEl.textContent = String(drivers.length);
+      subtitleEl.textContent = `${activeDayLabel} • ${appState.showAllFastestDrivers ? 'Alle rijders' : `Top ${visibleDrivers.length} van ${drivers.length}`}`;
+
+      toggleBtn.classList.toggle('hidden', !hasMore);
+      toggleBtn.textContent = appState.showAllFastestDrivers ? 'Top 5' : `Alles (${drivers.length})`;
+
+      listEl.innerHTML = visibleDrivers.map((d, idx) => {
+        const rank = idx + 1;
+        const rankStyle = rank === 1
+          ? 'bg-amber-400 text-slate-950 font-black'
+          : rank === 2
+            ? 'bg-slate-300 text-slate-950 font-extrabold'
+            : rank === 3
+              ? 'bg-amber-700 text-white font-extrabold'
+              : 'bg-track-800 text-slate-400 font-bold';
+
+        const kartList = [...d.karts].map(k => `#${k}`).join(', ');
+        const metaParts = [
+          `Kart ${kartList}`,
+          appState.selectedDateMode === 'ALL' ? formatDayLabel(d.bestDate) : null,
+          d.bestHeat
+        ].filter(Boolean).join(' • ');
+
+        return `
+          <li class="px-3.5 py-2 flex items-center justify-between gap-2.5 text-xs hover:bg-track-800/40 transition">
+            <div class="flex items-center gap-2.5 min-w-0">
+              <span class="w-5 h-5 rounded-md text-[10px] flex items-center justify-center shrink-0 ${rankStyle}">${rank}</span>
+              <div class="min-w-0">
+                <div class="font-semibold text-white truncate">${escapeHtml(d.naam)}</div>
+                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(metaParts)}</div>
+              </div>
+            </div>
+            <div class="text-right shrink-0">
+              <div class="font-mono font-extrabold text-emerald-400">${formatSecondsToLapTime(d.bestSec)}</div>
+              <div class="text-[10px] text-slate-500 font-mono">${d.lapsCount}r</div>
+            </div>
+          </li>
+        `;
+      }).join('');
+    }
 
     function isKartExcluded(kartNumStr) {
       const norm = normalizeKartNumber(kartNumStr);
@@ -1224,9 +1362,13 @@
 
       const filteredByDate = appState.entries.filter(entry => {
         if (isKartExcluded(entry.kartNummer)) return false;
+        if (hasKartFilter && !matchesKartFilter(entry.kartNummer)) return false;
         if (appState.selectedDateMode === 'ALL') return true;
         return entry.datum === appState.selectedDateMode;
       });
+
+      const activeDayLabel = appState.selectedDateMode === 'ALL' ? 'alle dagen' : formatDayLabel(appState.selectedDateMode);
+      renderFastestDrivers(filteredByDate, activeDayLabel);
 
       const kartMap = new Map();
       for (const entry of filteredByDate) {
@@ -1301,10 +1443,6 @@
         };
       });
 
-      if (hasKartFilter) {
-        karts = karts.filter(k => matchesKartFilter(k.kartNummer));
-      }
-
       if (minLapsRequired > 1) {
         karts = karts.filter(k => k.fastLapsCount >= minLapsRequired);
       }
@@ -1349,7 +1487,6 @@
       hideStateBox();
       statsBar.classList.remove('hidden');
       statsBar.classList.add('flex');
-      const activeDayLabel = appState.selectedDateMode === 'ALL' ? 'alle dagen' : formatDayLabel(appState.selectedDateMode);
       summaryText.innerHTML = `<strong class="text-white">${karts.length}</strong> karts op <strong class="text-white">${activeDayLabel}</strong> (${filteredByDate.length} ritten)`;
 
       container.innerHTML = karts.map((k, idx) => {
