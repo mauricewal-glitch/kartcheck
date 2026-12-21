@@ -548,6 +548,7 @@
       excludedKarts: getInitialExcludedKarts(),
       collapsed: getInitialCollapsedSections(),
       expandedKarts: new Set(),
+      expandedDrivers: new Set(),
       showAllFastestDrivers: false,
       latestDataTime: ''
     };
@@ -557,6 +558,15 @@
 
     function toggleFastestDriversAll() {
       appState.showAllFastestDrivers = !appState.showAllFastestDrivers;
+      renderLeaderboard();
+    }
+
+    function toggleDriverExpand(driverKey) {
+      if (appState.expandedDrivers.has(driverKey)) {
+        appState.expandedDrivers.delete(driverKey);
+      } else {
+        appState.expandedDrivers.add(driverKey);
+      }
       renderLeaderboard();
     }
 
@@ -589,12 +599,14 @@
         const key = normalizeDriverKey(cleanName);
         if (!driverMap.has(key)) {
           driverMap.set(key, {
+            key,
             naam: cleanName,
             bestSec: bestValidSec,
             bestHeat: entry.heat,
             bestDate: entry.datum,
             bestKart: entry.kartNummer,
             karts: new Set([entry.kartNummer]),
+            runs: [],
             runsCount: 0,
             lapsCount: 0
           });
@@ -602,6 +614,11 @@
 
         const d = driverMap.get(key);
         d.karts.add(entry.kartNummer);
+        d.runs.push({
+          ...entry,
+          validLapsInEntry: validActualLaps,
+          bestValidSec
+        });
         d.runsCount += 1;
         d.lapsCount += validActualLaps.length > 0 ? validActualLaps.length : 1;
 
@@ -634,6 +651,8 @@
 
       listEl.innerHTML = visibleDrivers.map((d, idx) => {
         const rank = idx + 1;
+        const isExpanded = appState.expandedDrivers.has(d.key);
+        const safeKey = d.key.replace(/\\/g, '\\\\').replace(/'/g, "\\'");
         const rankStyle = rank === 1
           ? 'bg-amber-400 text-slate-950 font-black'
           : rank === 2
@@ -649,19 +668,60 @@
           d.bestHeat
         ].filter(Boolean).join(' • ');
 
+        const sortedRuns = [...d.runs].sort((a, b) => a.bestValidSec - b.bestValidSec);
+
         return `
-          <li class="px-3.5 py-2 flex items-center justify-between gap-2.5 text-xs hover:bg-track-800/40 transition">
-            <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-5 h-5 rounded-md text-[10px] flex items-center justify-center shrink-0 ${rankStyle}">${rank}</span>
-              <div class="min-w-0">
-                <div class="font-semibold text-white truncate">${escapeHtml(d.naam)}</div>
-                <div class="text-[10px] text-slate-400 truncate">${escapeHtml(metaParts)}</div>
+          <li class="overflow-hidden">
+            <button type="button" onclick="toggleDriverExpand('${safeKey}')" class="w-full px-3.5 py-2 flex items-center justify-between gap-2.5 text-xs text-left hover:bg-track-800/40 transition">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <span class="w-5 h-5 rounded-md text-[10px] flex items-center justify-center shrink-0 ${rankStyle}">${rank}</span>
+                <div class="min-w-0">
+                  <div class="font-semibold text-white truncate">${escapeHtml(d.naam)}</div>
+                  <div class="text-[10px] text-slate-400 truncate">${escapeHtml(metaParts)}</div>
+                </div>
               </div>
-            </div>
-            <div class="text-right shrink-0">
-              <div class="font-mono font-extrabold text-emerald-400">${formatSecondsToLapTime(d.bestSec)}</div>
-              <div class="text-[10px] text-slate-500 font-mono">${d.lapsCount}r</div>
-            </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <div class="text-right">
+                  <div class="font-mono font-extrabold text-emerald-400">${formatSecondsToLapTime(d.bestSec)}</div>
+                  <div class="text-[10px] text-slate-500 font-mono">${d.lapsCount}r</div>
+                </div>
+                <svg class="w-3.5 h-3.5 text-slate-500 transition-transform shrink-0 ${isExpanded ? 'rotate-180' : ''}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                </svg>
+              </div>
+            </button>
+
+            ${isExpanded ? `
+              <div class="border-t border-slate-800/80 bg-track-950/60 px-2.5 py-2 space-y-1">
+                <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Gereden heats door ${escapeHtml(d.naam)}</div>
+                ${sortedRuns.map(run => {
+                  const validCount = run.validLapsInEntry.length;
+                  const safeUrl = sanitizeExternalUrl(run.heatUrl);
+                  return `
+                    <div class="flex items-center justify-between gap-2 text-xs py-1 px-2 rounded-lg bg-track-900/90 border border-slate-800/80">
+                      <div class="min-w-0">
+                        <div class="font-semibold text-slate-200 truncate text-[11px]">Kart #${escapeHtml(run.kartNummer)}</div>
+                        <div class="text-[10px] text-slate-400 truncate">
+                          ${formatDayLabel(run.datum)} • ${run.tijdstip ? run.tijdstip + ' - ' : ''}${escapeHtml(run.heat)} (P${run.pos})${validCount > 0 ? ` • ${validCount}r` : ''}
+                        </div>
+                      </div>
+                      <div class="flex items-center gap-1.5 shrink-0">
+                        ${safeUrl ? `
+                          <a href="${escapeHtml(safeUrl)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()"
+                            title="Open heat-uitslag op Van der Ende"
+                            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-track-800 hover:bg-racing-red/20 text-slate-300 hover:text-racing-red border border-slate-700 hover:border-racing-red/40 text-[10px] font-semibold transition">
+                            <span>Heat</span>
+                          </a>
+                        ` : ''}
+                        <div class="font-mono font-bold text-xs text-emerald-400 whitespace-nowrap">
+                          ${formatSecondsToLapTime(run.bestValidSec)}
+                        </div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
           </li>
         `;
       }).join('');
