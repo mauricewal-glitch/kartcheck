@@ -320,16 +320,16 @@
       <!-- Kleurlegenda -->
       <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
         <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          Gewoon (<span id="legendNormalRange">0–35</span>)
+          Volwassenen (<span id="legendAdultRange">0–35</span>)
         </span>
         <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          Kinderkarts (rest)
+          Kinder (<span id="legendKidsRange">36–99</span>)
         </span>
         <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
-          Overig (≥ <span id="legendOtherFrom">100</span>)
+          Overige (<span id="legendOtherRange">100–999</span>)
         </span>
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 line-through">
-          Uitgesloten (kinderkart)
+        <span class="px-2 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600 line-through">
+          Uitgesloten
         </span>
       </div>
 
@@ -402,27 +402,85 @@
           </div>
         </div>
 
-        <!-- Kart categorieën (kleurcodes in Uitsluiten-scherm) -->
-        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+        <!-- 3 Kart categorieën: Range + losse selectie (selectie overrult range) -->
+        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-3">
           <div>
-            <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Kart categorieën (kleuren)</div>
-            <div class="text-[11px] text-slate-400">Alles tussen gewone en overige karts wordt gemarkeerd als kinderkart.</div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Kart categorieën</div>
+            <div class="text-[11px] text-slate-400">Elke categorie heeft een range én een losse selectie. Losse selectie (bijv. <span class="font-mono text-slate-300">5, 7, 27, 33</span>) overrult altijd de range.</div>
           </div>
-          <div class="grid grid-cols-3 gap-2">
-            <label class="space-y-1">
-              <span class="text-[10px] text-emerald-300 font-semibold block">Gewoon van</span>
-              <input id="catNormalMinInput" type="number" min="0" max="999" value="0"
-                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+
+          <!-- Volwassenen karts -->
+          <div class="bg-track-900/90 border border-emerald-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-emerald-300">Volwassenen karts</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Groen</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range van</span>
+                <input id="catAdultMinInput" type="number" min="0" max="999" value="0"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 text-center" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range t/m</span>
+                <input id="catAdultMaxInput" type="number" min="0" max="999" value="35"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 text-center" />
+              </label>
+            </div>
+            <label class="space-y-1 block">
+              <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
+              <input id="catAdultSelectInput" type="text" placeholder="Bijv. 36, 37"
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
             </label>
-            <label class="space-y-1">
-              <span class="text-[10px] text-emerald-300 font-semibold block">Gewoon t/m</span>
-              <input id="catNormalMaxInput" type="number" min="0" max="999" value="35"
-                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+          </div>
+
+          <!-- Kinder karts -->
+          <div class="bg-track-900/90 border border-amber-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-amber-300">Kinder karts</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Oranje</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range van</span>
+                <input id="catKidsMinInput" type="number" min="0" max="999" value="36"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-amber-400 text-center" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range t/m</span>
+                <input id="catKidsMaxInput" type="number" min="0" max="999" value="99"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-amber-400 text-center" />
+              </label>
+            </div>
+            <label class="space-y-1 block">
+              <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
+              <input id="catKidsSelectInput" type="text" placeholder="Bijv. 5, 7, 27, 33"
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
             </label>
-            <label class="space-y-1">
-              <span class="text-[10px] text-sky-300 font-semibold block">Overig vanaf</span>
-              <input id="catOtherMinInput" type="number" min="0" max="999" value="100"
-                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+          </div>
+
+          <!-- Overige -->
+          <div class="bg-track-900/90 border border-sky-500/30 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="text-xs font-bold text-sky-300">Overige</span>
+              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Blauw</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range van</span>
+                <input id="catOtherMinInput" type="number" min="0" max="999" value="100"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400 text-center" />
+              </label>
+              <label class="space-y-1">
+                <span class="text-[10px] text-slate-400 block">Range t/m</span>
+                <input id="catOtherMaxInput" type="number" min="0" max="999" value="999"
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400 text-center" />
+              </label>
+            </div>
+            <label class="space-y-1 block">
+              <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
+              <input id="catOtherSelectInput" type="text" placeholder="Bijv. 90, 91"
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
             </label>
           </div>
         </div>
@@ -450,7 +508,13 @@
 
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
-    const DEFAULT_CATEGORIES = { normalMin: 0, normalMax: 35, otherMin: 100 };
+    const DEFAULT_CATEGORIES = {
+      adult: { min: 0, max: 35, selected: [] },
+      kids:  { min: 36, max: 99, selected: ['5', '7', '27', '33'] },
+      other: { min: 100, max: 999, selected: [] }
+    };
+
+    let releasedInModal = new Set();
 
     function normalizeKartNumber(kartNumStr) {
       const cleaned = String(kartNumStr || '').replace('#', '').trim();
@@ -460,6 +524,12 @@
 
     function normalizeDriverKey(nameStr) {
       return String(nameStr || '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function parseKartListInput(raw) {
+      if (!raw) return [];
+      const arr = Array.isArray(raw) ? raw : String(raw).split(/[\s,;]+/);
+      return [...new Set(arr.map(normalizeKartNumber).filter(Boolean))];
     }
 
     function calculateMedian(sortedNumbers) {
@@ -474,25 +544,57 @@
     function getInitialCategories() {
       try {
         const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
-        if (!raw) return { ...DEFAULT_CATEGORIES };
-        const parsed = JSON.parse(raw);
+        if (!raw) return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
+        const p = JSON.parse(raw);
+
+        if (!p.adult && typeof p.normalMin === 'number') {
+          return {
+            adult: { min: p.normalMin, max: p.normalMax ?? 35, selected: [] },
+            kids:  { min: (p.normalMax ?? 35) + 1, max: (p.otherMin ?? 100) - 1, selected: ['5', '7', '27', '33'] },
+            other: { min: p.otherMin ?? 100, max: 999, selected: [] }
+          };
+        }
+
         return {
-          normalMin: Number.isFinite(parsed.normalMin) ? parsed.normalMin : DEFAULT_CATEGORIES.normalMin,
-          normalMax: Number.isFinite(parsed.normalMax) ? parsed.normalMax : DEFAULT_CATEGORIES.normalMax,
-          otherMin: Number.isFinite(parsed.otherMin) ? parsed.otherMin : DEFAULT_CATEGORIES.otherMin
+          adult: {
+            min: Number.isFinite(p.adult?.min) ? p.adult.min : DEFAULT_CATEGORIES.adult.min,
+            max: Number.isFinite(p.adult?.max) ? p.adult.max : DEFAULT_CATEGORIES.adult.max,
+            selected: parseKartListInput(p.adult?.selected)
+          },
+          kids: {
+            min: Number.isFinite(p.kids?.min) ? p.kids.min : DEFAULT_CATEGORIES.kids.min,
+            max: Number.isFinite(p.kids?.max) ? p.kids.max : DEFAULT_CATEGORIES.kids.max,
+            selected: parseKartListInput(p.kids?.selected)
+          },
+          other: {
+            min: Number.isFinite(p.other?.min) ? p.other.min : DEFAULT_CATEGORIES.other.min,
+            max: Number.isFinite(p.other?.max) ? p.other.max : DEFAULT_CATEGORIES.other.max,
+            selected: parseKartListInput(p.other?.selected)
+          }
         };
       } catch (e) {
-        return { ...DEFAULT_CATEGORIES };
+        return JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
       }
     }
 
     function getKartCategory(numStr) {
-      const num = parseInt(normalizeKartNumber(numStr), 10);
-      if (isNaN(num)) return 'kids';
-      const { normalMin, normalMax, otherMin } = appState.categories;
-      if (num >= otherMin) return 'other';
-      if (num >= normalMin && num <= normalMax) return 'normal';
-      return 'kids';
+      const norm = normalizeKartNumber(numStr);
+      const num = parseInt(norm, 10);
+      if (isNaN(num)) return 'other';
+
+      const { adult, kids, other } = appState.categories;
+
+      // 1. Losse selectie overrult altijd de range
+      if (kids.selected.includes(norm)) return 'kids';
+      if (other.selected.includes(norm)) return 'other';
+      if (adult.selected.includes(norm)) return 'adult';
+
+      // 2. Daarna ranges controleren
+      if (num >= kids.min && num <= kids.max) return 'kids';
+      if (num >= other.min && num <= other.max) return 'other';
+      if (num >= adult.min && num <= adult.max) return 'adult';
+
+      return 'other';
     }
 
     function getInitialExcludedKarts() {
@@ -813,7 +915,10 @@
     }
 
     function getAllKnownKartNumbers() {
-      const nums = new Set(appState.excludedKarts);
+      const nums = new Set([
+        ...appState.excludedKarts,
+        ...releasedInModal
+      ]);
       for (const entry of appState.entries) {
         const norm = normalizeKartNumber(entry.kartNummer);
         if (norm) nums.add(norm);
@@ -825,10 +930,12 @@
       const container = document.getElementById('excludeKartList');
       if (!container) return;
 
-      const legendNormal = document.getElementById('legendNormalRange');
-      const legendOther = document.getElementById('legendOtherFrom');
-      if (legendNormal) legendNormal.textContent = `${appState.categories.normalMin}–${appState.categories.normalMax}`;
-      if (legendOther) legendOther.textContent = String(appState.categories.otherMin);
+      const legendAdult = document.getElementById('legendAdultRange');
+      const legendKids = document.getElementById('legendKidsRange');
+      const legendOther = document.getElementById('legendOtherRange');
+      if (legendAdult) legendAdult.textContent = `${appState.categories.adult.min}–${appState.categories.adult.max}`;
+      if (legendKids) legendKids.textContent = `${appState.categories.kids.min}–${appState.categories.kids.max}`;
+      if (legendOther) legendOther.textContent = `${appState.categories.other.min}–${appState.categories.other.max}`;
 
       const knownKarts = getAllKnownKartNumbers();
       if (knownKarts.length === 0) {
@@ -838,18 +945,18 @@
 
       container.innerHTML = knownKarts.map(num => {
         const excluded = appState.excludedKarts.has(num);
-        const category = excluded ? 'kids' : getKartCategory(num);
+        const category = getKartCategory(num);
 
         let colorClasses = '';
-        if (category === 'normal') {
+        if (category === 'adult') {
           colorClasses = 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border-emerald-500/35';
-        } else if (category === 'other') {
-          colorClasses = 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35';
-        } else {
+        } else if (category === 'kids') {
           colorClasses = 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/50';
+        } else {
+          colorClasses = 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35';
         }
 
-        const strikeClass = excluded ? 'line-through opacity-90' : '';
+        const strikeClass = excluded ? 'line-through opacity-75' : '';
 
         return `
           <button type="button" onclick="toggleExcludeKart('${num}')"
@@ -865,8 +972,10 @@
       if (!norm) return;
       if (appState.excludedKarts.has(norm)) {
         appState.excludedKarts.delete(norm);
+        releasedInModal.add(norm);
       } else {
         appState.excludedKarts.add(norm);
+        releasedInModal.delete(norm);
       }
       saveExcludedKarts();
       updateExcludeBadge();
@@ -883,6 +992,7 @@
         return;
       }
       appState.excludedKarts.add(norm);
+      releasedInModal.delete(norm);
       input.value = '';
       saveExcludedKarts();
       updateExcludeBadge();
@@ -892,6 +1002,7 @@
     }
 
     function clearExcludedKarts() {
+      releasedInModal = new Set([...releasedInModal, ...appState.excludedKarts]);
       appState.excludedKarts.clear();
       saveExcludedKarts();
       updateExcludeBadge();
@@ -1801,14 +1912,25 @@
         document.getElementById('presetMin2Input').value = formatPresetShort(appState.minPresets[1]);
         document.getElementById('presetMin3Input').value = formatPresetShort(appState.minPresets[2]);
 
-        document.getElementById('catNormalMinInput').value = appState.categories.normalMin;
-        document.getElementById('catNormalMaxInput').value = appState.categories.normalMax;
-        document.getElementById('catOtherMinInput').value = appState.categories.otherMin;
+        document.getElementById('catAdultMinInput').value = appState.categories.adult.min;
+        document.getElementById('catAdultMaxInput').value = appState.categories.adult.max;
+        document.getElementById('catAdultSelectInput').value = appState.categories.adult.selected.join(', ');
+
+        document.getElementById('catKidsMinInput').value = appState.categories.kids.min;
+        document.getElementById('catKidsMaxInput').value = appState.categories.kids.max;
+        document.getElementById('catKidsSelectInput').value = appState.categories.kids.selected.join(', ');
+
+        document.getElementById('catOtherMinInput').value = appState.categories.other.min;
+        document.getElementById('catOtherMaxInput').value = appState.categories.other.max;
+        document.getElementById('catOtherSelectInput').value = appState.categories.other.selected.join(', ');
       }
       document.getElementById(id).classList.remove('hidden');
     }
 
     function closeModal(id) {
+      if (id === 'excludeModal') {
+        releasedInModal.clear();
+      }
       document.getElementById(id).classList.add('hidden');
     }
 
@@ -1848,14 +1970,27 @@
         minPresets: newMinPresets
       }));
 
-      const normalMin = parseInt(document.getElementById('catNormalMinInput').value, 10);
-      const normalMax = parseInt(document.getElementById('catNormalMaxInput').value, 10);
-      const otherMin = parseInt(document.getElementById('catOtherMinInput').value, 10);
+      const toNum = (id, fallback) => {
+        const v = parseInt(document.getElementById(id).value, 10);
+        return !isNaN(v) && v >= 0 ? v : fallback;
+      };
 
       appState.categories = {
-        normalMin: !isNaN(normalMin) && normalMin >= 0 ? normalMin : DEFAULT_CATEGORIES.normalMin,
-        normalMax: !isNaN(normalMax) && normalMax >= 0 ? normalMax : DEFAULT_CATEGORIES.normalMax,
-        otherMin: !isNaN(otherMin) && otherMin >= 0 ? otherMin : DEFAULT_CATEGORIES.otherMin
+        adult: {
+          min: toNum('catAdultMinInput', DEFAULT_CATEGORIES.adult.min),
+          max: toNum('catAdultMaxInput', DEFAULT_CATEGORIES.adult.max),
+          selected: parseKartListInput(document.getElementById('catAdultSelectInput').value)
+        },
+        kids: {
+          min: toNum('catKidsMinInput', DEFAULT_CATEGORIES.kids.min),
+          max: toNum('catKidsMaxInput', DEFAULT_CATEGORIES.kids.max),
+          selected: parseKartListInput(document.getElementById('catKidsSelectInput').value)
+        },
+        other: {
+          min: toNum('catOtherMinInput', DEFAULT_CATEGORIES.other.min),
+          max: toNum('catOtherMaxInput', DEFAULT_CATEGORIES.other.max),
+          selected: parseKartListInput(document.getElementById('catOtherSelectInput').value)
+        }
       };
       localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(appState.categories));
 
@@ -1872,7 +2007,7 @@
       appState.maxMedianSec = 999;
       appState.maxPresets = [...DEFAULT_MAX_PRESETS];
       appState.minPresets = [...DEFAULT_MIN_PRESETS];
-      appState.categories = { ...DEFAULT_CATEGORIES };
+      appState.categories = JSON.parse(JSON.stringify(DEFAULT_CATEGORIES));
 
       localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
         maxPresets: [...DEFAULT_MAX_PRESETS],
@@ -1888,9 +2023,17 @@
       document.getElementById('presetMin2Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[1]);
       document.getElementById('presetMin3Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[2]);
 
-      document.getElementById('catNormalMinInput').value = DEFAULT_CATEGORIES.normalMin;
-      document.getElementById('catNormalMaxInput').value = DEFAULT_CATEGORIES.normalMax;
-      document.getElementById('catOtherMinInput').value = DEFAULT_CATEGORIES.otherMin;
+      document.getElementById('catAdultMinInput').value = DEFAULT_CATEGORIES.adult.min;
+      document.getElementById('catAdultMaxInput').value = DEFAULT_CATEGORIES.adult.max;
+      document.getElementById('catAdultSelectInput').value = DEFAULT_CATEGORIES.adult.selected.join(', ');
+
+      document.getElementById('catKidsMinInput').value = DEFAULT_CATEGORIES.kids.min;
+      document.getElementById('catKidsMaxInput').value = DEFAULT_CATEGORIES.kids.max;
+      document.getElementById('catKidsSelectInput').value = DEFAULT_CATEGORIES.kids.selected.join(', ');
+
+      document.getElementById('catOtherMinInput').value = DEFAULT_CATEGORIES.other.min;
+      document.getElementById('catOtherMaxInput').value = DEFAULT_CATEGORIES.other.max;
+      document.getElementById('catOtherSelectInput').value = DEFAULT_CATEGORIES.other.selected.join(', ');
 
       saveFilterState();
       renderPresetButtons();
