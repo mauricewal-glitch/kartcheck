@@ -334,17 +334,11 @@
         </button>
       </div>
 
-      <!-- Kleurlegenda -->
+      <!-- Kleurlegenda (zonder nummers, dynamisch gekoppeld aan instellingen) -->
       <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
-        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-          Volwassenen (<span id="legendAdultRange">0–35</span>)
-        </span>
-        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
-          Kinder (<span id="legendKidsRange">36–99</span>)
-        </span>
-        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
-          Overige (<span id="legendOtherRange">100–999</span>)
-        </span>
+        <span id="legendAdultBadge" class="px-2 py-0.5 rounded-md border">Volwassenen</span>
+        <span id="legendKidsBadge" class="px-2 py-0.5 rounded-md border">Kinder</span>
+        <span id="legendOtherBadge" class="px-2 py-0.5 rounded-md border">Overige</span>
         <span class="kart-excluded px-2 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600">
           Uitgesloten
         </span>
@@ -419,85 +413,109 @@
           </div>
         </div>
 
-        <!-- 3 Kart categorieën: Range + losse selectie (selectie overrult range) -->
+        <!-- 3 Kart categorieën: Range + losse selectie + basiskleur -->
         <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-3">
           <div>
             <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Kart categorieën</div>
-            <div class="text-[11px] text-slate-400">Elke categorie heeft een range én een losse selectie. Losse selectie (bijv. <span class="font-mono text-slate-300">5, 7, 27, 33</span>) overrult altijd de range.</div>
+            <div class="text-[11px] text-slate-400">Elke categorie heeft een range, losse selectie (overrult range) en een basiskleur.</div>
           </div>
 
           <!-- Volwassenen karts -->
-          <div class="bg-track-900/90 border border-emerald-500/30 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-emerald-300">Volwassenen karts</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Groen</span>
+          <div class="bg-track-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100">Volwassenen karts</span>
+              <select id="catAdultColorSelect" aria-label="Kleur volwassenen karts"
+                class="bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-racing-red">
+                <option value="emerald">Groen</option>
+                <option value="amber">Oranje</option>
+                <option value="sky">Blauw</option>
+                <option value="rose">Rood</option>
+                <option value="violet">Paars</option>
+                <option value="slate">Grijs</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range van</span>
                 <input id="catAdultMinInput" type="number" min="0" max="999" value="0"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range t/m</span>
                 <input id="catAdultMaxInput" type="number" min="0" max="999" value="35"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-emerald-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
             </div>
             <label class="space-y-1 block">
               <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
               <input id="catAdultSelectInput" type="text" placeholder="Bijv. 36, 37"
-                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400" />
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
             </label>
           </div>
 
           <!-- Kinder karts -->
-          <div class="bg-track-900/90 border border-amber-500/30 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-amber-300">Kinder karts</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/15 text-amber-300 border border-amber-500/30">Oranje</span>
+          <div class="bg-track-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100">Kinder karts</span>
+              <select id="catKidsColorSelect" aria-label="Kleur kinder karts"
+                class="bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-racing-red">
+                <option value="emerald">Groen</option>
+                <option value="amber">Oranje</option>
+                <option value="sky">Blauw</option>
+                <option value="rose">Rood</option>
+                <option value="violet">Paars</option>
+                <option value="slate">Grijs</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range van</span>
                 <input id="catKidsMinInput" type="number" min="0" max="999" value="36"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-amber-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range t/m</span>
                 <input id="catKidsMaxInput" type="number" min="0" max="999" value="99"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-amber-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
             </div>
             <label class="space-y-1 block">
               <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
               <input id="catKidsSelectInput" type="text" placeholder="Bijv. 5, 7, 27, 33"
-                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
             </label>
           </div>
 
           <!-- Overige -->
-          <div class="bg-track-900/90 border border-sky-500/30 rounded-xl p-2.5 space-y-2">
-            <div class="flex items-center justify-between">
-              <span class="text-xs font-bold text-sky-300">Overige</span>
-              <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-500/30">Blauw</span>
+          <div class="bg-track-900/90 border border-slate-700/80 rounded-xl p-2.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold text-slate-100">Overige</span>
+              <select id="catOtherColorSelect" aria-label="Kleur overige karts"
+                class="bg-track-950 border border-slate-700 rounded-lg px-2 py-1 text-[11px] font-semibold text-slate-200 focus:outline-none focus:border-racing-red">
+                <option value="emerald">Groen</option>
+                <option value="amber">Oranje</option>
+                <option value="sky">Blauw</option>
+                <option value="rose">Rood</option>
+                <option value="violet">Paars</option>
+                <option value="slate">Grijs</option>
+              </select>
             </div>
             <div class="grid grid-cols-2 gap-2">
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range van</span>
                 <input id="catOtherMinInput" type="number" min="0" max="999" value="100"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
               <label class="space-y-1">
                 <span class="text-[10px] text-slate-400 block">Range t/m</span>
                 <input id="catOtherMaxInput" type="number" min="0" max="999" value="999"
-                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-sky-400 text-center" />
+                  class="w-full bg-track-950 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
               </label>
             </div>
             <label class="space-y-1 block">
               <span class="text-[10px] text-slate-400 block">Losse selectie (overrult range)</span>
               <input id="catOtherSelectInput" type="text" placeholder="Bijv. 90, 91"
-                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-sky-400" />
+                class="w-full bg-track-950 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red" />
             </label>
           </div>
         </div>
@@ -523,12 +541,54 @@
     const COLLAPSE_STORAGE_KEY = 'kartcheck_collapsed_v1';
     const CATEGORIES_STORAGE_KEY = 'kartcheck_categories_v1';
 
+    const COLOR_THEMES = {
+      emerald: {
+        label: 'Groen',
+        legend: 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30',
+        kart: 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border-emerald-500/35'
+      },
+      amber: {
+        label: 'Oranje',
+        legend: 'bg-amber-500/15 text-amber-300 border-amber-500/30',
+        kart: 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/50'
+      },
+      sky: {
+        label: 'Blauw',
+        legend: 'bg-sky-500/15 text-sky-300 border-sky-500/30',
+        kart: 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35'
+      },
+      rose: {
+        label: 'Rood',
+        legend: 'bg-rose-500/15 text-rose-300 border-rose-500/30',
+        kart: 'bg-rose-500/10 hover:bg-rose-500/20 text-rose-200 border-rose-500/35'
+      },
+      violet: {
+        label: 'Paars',
+        legend: 'bg-violet-500/15 text-violet-300 border-violet-500/30',
+        kart: 'bg-violet-500/10 hover:bg-violet-500/20 text-violet-200 border-violet-500/35'
+      },
+      slate: {
+        label: 'Grijs',
+        legend: 'bg-slate-500/20 text-slate-300 border-slate-500/40',
+        kart: 'bg-slate-500/15 hover:bg-slate-500/25 text-slate-200 border-slate-500/40'
+      }
+    };
+
+    function normalizeColorKey(colorKey, fallback) {
+      return Object.prototype.hasOwnProperty.call(COLOR_THEMES, colorKey) ? colorKey : fallback;
+    }
+
+    function getCategoryStyle(category) {
+      const colorKey = normalizeColorKey(appState.categories?.[category]?.color, 'slate');
+      return COLOR_THEMES[colorKey];
+    }
+
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
     const DEFAULT_CATEGORIES = {
-      adult: { min: 0, max: 35, selected: [] },
-      kids:  { min: 36, max: 99, selected: ['5', '7', '27', '33'] },
-      other: { min: 100, max: 999, selected: [] }
+      adult: { min: 0, max: 35, selected: [], color: 'emerald' },
+      kids:  { min: 36, max: 99, selected: ['5', '7', '27', '33'], color: 'amber' },
+      other: { min: 100, max: 999, selected: [], color: 'sky' }
     };
 
     let releasedInModal = new Set();
@@ -566,9 +626,9 @@
 
         if (!p.adult && typeof p.normalMin === 'number') {
           return {
-            adult: { min: p.normalMin, max: p.normalMax ?? 35, selected: [] },
-            kids:  { min: (p.normalMax ?? 35) + 1, max: (p.otherMin ?? 100) - 1, selected: ['5', '7', '27', '33'] },
-            other: { min: p.otherMin ?? 100, max: 999, selected: [] }
+            adult: { min: p.normalMin, max: p.normalMax ?? 35, selected: [], color: 'emerald' },
+            kids:  { min: (p.normalMax ?? 35) + 1, max: (p.otherMin ?? 100) - 1, selected: ['5', '7', '27', '33'], color: 'amber' },
+            other: { min: p.otherMin ?? 100, max: 999, selected: [], color: 'sky' }
           };
         }
 
@@ -576,17 +636,20 @@
           adult: {
             min: Number.isFinite(p.adult?.min) ? p.adult.min : DEFAULT_CATEGORIES.adult.min,
             max: Number.isFinite(p.adult?.max) ? p.adult.max : DEFAULT_CATEGORIES.adult.max,
-            selected: parseKartListInput(p.adult?.selected)
+            selected: parseKartListInput(p.adult?.selected),
+            color: normalizeColorKey(p.adult?.color, DEFAULT_CATEGORIES.adult.color)
           },
           kids: {
             min: Number.isFinite(p.kids?.min) ? p.kids.min : DEFAULT_CATEGORIES.kids.min,
             max: Number.isFinite(p.kids?.max) ? p.kids.max : DEFAULT_CATEGORIES.kids.max,
-            selected: parseKartListInput(p.kids?.selected)
+            selected: parseKartListInput(p.kids?.selected),
+            color: normalizeColorKey(p.kids?.color, DEFAULT_CATEGORIES.kids.color)
           },
           other: {
             min: Number.isFinite(p.other?.min) ? p.other.min : DEFAULT_CATEGORIES.other.min,
             max: Number.isFinite(p.other?.max) ? p.other.max : DEFAULT_CATEGORIES.other.max,
-            selected: parseKartListInput(p.other?.selected)
+            selected: parseKartListInput(p.other?.selected),
+            color: normalizeColorKey(p.other?.color, DEFAULT_CATEGORIES.other.color)
           }
         };
       } catch (e) {
@@ -943,16 +1006,22 @@
       return [...nums].sort((a, b) => parseInt(a, 10) - parseInt(b, 10));
     }
 
+    function renderExcludeLegend() {
+      const base = 'px-2 py-0.5 rounded-md border';
+      const adultBadge = document.getElementById('legendAdultBadge');
+      const kidsBadge = document.getElementById('legendKidsBadge');
+      const otherBadge = document.getElementById('legendOtherBadge');
+
+      if (adultBadge) adultBadge.className = `${base} ${getCategoryStyle('adult').legend}`;
+      if (kidsBadge) kidsBadge.className = `${base} ${getCategoryStyle('kids').legend}`;
+      if (otherBadge) otherBadge.className = `${base} ${getCategoryStyle('other').legend}`;
+    }
+
     function renderExcludeKartList() {
+      renderExcludeLegend();
+
       const container = document.getElementById('excludeKartList');
       if (!container) return;
-
-      const legendAdult = document.getElementById('legendAdultRange');
-      const legendKids = document.getElementById('legendKidsRange');
-      const legendOther = document.getElementById('legendOtherRange');
-      if (legendAdult) legendAdult.textContent = `${appState.categories.adult.min}–${appState.categories.adult.max}`;
-      if (legendKids) legendKids.textContent = `${appState.categories.kids.min}–${appState.categories.kids.max}`;
-      if (legendOther) legendOther.textContent = `${appState.categories.other.min}–${appState.categories.other.max}`;
 
       const knownKarts = getAllKnownKartNumbers();
       if (knownKarts.length === 0) {
@@ -963,16 +1032,7 @@
       container.innerHTML = knownKarts.map(num => {
         const excluded = appState.excludedKarts.has(num);
         const category = getKartCategory(num);
-
-        let colorClasses = '';
-        if (category === 'adult') {
-          colorClasses = 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border-emerald-500/35';
-        } else if (category === 'kids') {
-          colorClasses = 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/50';
-        } else {
-          colorClasses = 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35';
-        }
-
+        const colorClasses = getCategoryStyle(category).kart;
         const strikeClass = excluded ? 'kart-excluded' : '';
 
         return `
@@ -1932,14 +1992,17 @@
         document.getElementById('catAdultMinInput').value = appState.categories.adult.min;
         document.getElementById('catAdultMaxInput').value = appState.categories.adult.max;
         document.getElementById('catAdultSelectInput').value = appState.categories.adult.selected.join(', ');
+        document.getElementById('catAdultColorSelect').value = appState.categories.adult.color;
 
         document.getElementById('catKidsMinInput').value = appState.categories.kids.min;
         document.getElementById('catKidsMaxInput').value = appState.categories.kids.max;
         document.getElementById('catKidsSelectInput').value = appState.categories.kids.selected.join(', ');
+        document.getElementById('catKidsColorSelect').value = appState.categories.kids.color;
 
         document.getElementById('catOtherMinInput').value = appState.categories.other.min;
         document.getElementById('catOtherMaxInput').value = appState.categories.other.max;
         document.getElementById('catOtherSelectInput').value = appState.categories.other.selected.join(', ');
+        document.getElementById('catOtherColorSelect').value = appState.categories.other.color;
       }
       document.getElementById(id).classList.remove('hidden');
     }
@@ -1996,17 +2059,20 @@
         adult: {
           min: toNum('catAdultMinInput', DEFAULT_CATEGORIES.adult.min),
           max: toNum('catAdultMaxInput', DEFAULT_CATEGORIES.adult.max),
-          selected: parseKartListInput(document.getElementById('catAdultSelectInput').value)
+          selected: parseKartListInput(document.getElementById('catAdultSelectInput').value),
+          color: normalizeColorKey(document.getElementById('catAdultColorSelect').value, DEFAULT_CATEGORIES.adult.color)
         },
         kids: {
           min: toNum('catKidsMinInput', DEFAULT_CATEGORIES.kids.min),
           max: toNum('catKidsMaxInput', DEFAULT_CATEGORIES.kids.max),
-          selected: parseKartListInput(document.getElementById('catKidsSelectInput').value)
+          selected: parseKartListInput(document.getElementById('catKidsSelectInput').value),
+          color: normalizeColorKey(document.getElementById('catKidsColorSelect').value, DEFAULT_CATEGORIES.kids.color)
         },
         other: {
           min: toNum('catOtherMinInput', DEFAULT_CATEGORIES.other.min),
           max: toNum('catOtherMaxInput', DEFAULT_CATEGORIES.other.max),
-          selected: parseKartListInput(document.getElementById('catOtherSelectInput').value)
+          selected: parseKartListInput(document.getElementById('catOtherSelectInput').value),
+          color: normalizeColorKey(document.getElementById('catOtherColorSelect').value, DEFAULT_CATEGORIES.other.color)
         }
       };
       localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(appState.categories));
@@ -2043,14 +2109,17 @@
       document.getElementById('catAdultMinInput').value = DEFAULT_CATEGORIES.adult.min;
       document.getElementById('catAdultMaxInput').value = DEFAULT_CATEGORIES.adult.max;
       document.getElementById('catAdultSelectInput').value = DEFAULT_CATEGORIES.adult.selected.join(', ');
+      document.getElementById('catAdultColorSelect').value = DEFAULT_CATEGORIES.adult.color;
 
       document.getElementById('catKidsMinInput').value = DEFAULT_CATEGORIES.kids.min;
       document.getElementById('catKidsMaxInput').value = DEFAULT_CATEGORIES.kids.max;
       document.getElementById('catKidsSelectInput').value = DEFAULT_CATEGORIES.kids.selected.join(', ');
+      document.getElementById('catKidsColorSelect').value = DEFAULT_CATEGORIES.kids.color;
 
       document.getElementById('catOtherMinInput').value = DEFAULT_CATEGORIES.other.min;
       document.getElementById('catOtherMaxInput').value = DEFAULT_CATEGORIES.other.max;
       document.getElementById('catOtherSelectInput').value = DEFAULT_CATEGORIES.other.selected.join(', ');
+      document.getElementById('catOtherColorSelect').value = DEFAULT_CATEGORIES.other.color;
 
       saveFilterState();
       renderPresetButtons();
@@ -2095,6 +2164,7 @@
 
     window.addEventListener('DOMContentLoaded', () => {
       applyCollapsedUI();
+      renderExcludeLegend();
       updateExcludeBadge();
       renderPresetButtons();
       restoreFilterState();
