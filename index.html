@@ -51,6 +51,23 @@
       background-image: radial-gradient(rgba(239, 35, 60, 0.11) 1px, transparent 1px);
       background-size: 20px 20px;
     }
+    .kart-excluded {
+      position: relative;
+      opacity: 0.72;
+    }
+    .kart-excluded::after {
+      content: "";
+      position: absolute;
+      left: 6%;
+      right: 6%;
+      top: 50%;
+      height: 3.5px;
+      background: #090d16;
+      border-radius: 999px;
+      transform: translateY(-50%) rotate(-10deg);
+      box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.22);
+      pointer-events: none;
+    }
   </style>
 </head>
 <body class="min-h-screen race-grid-bg flex flex-col selection:bg-racing-red selection:text-white">
@@ -328,7 +345,7 @@
         <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
           Overige (<span id="legendOtherRange">100–999</span>)
         </span>
-        <span class="px-2 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600 line-through">
+        <span class="kart-excluded px-2 py-0.5 rounded-md bg-slate-700/40 text-slate-300 border border-slate-600">
           Uitgesloten
         </span>
       </div>
@@ -956,7 +973,7 @@
           colorClasses = 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35';
         }
 
-        const strikeClass = excluded ? 'line-through opacity-75' : '';
+        const strikeClass = excluded ? 'kart-excluded' : '';
 
         return `
           <button type="button" onclick="toggleExcludeKart('${num}')"
@@ -1848,7 +1865,7 @@
                       <div class="min-w-0">
                         <div class="font-semibold text-slate-200 truncate text-[11px]">${escapeHtml(run.coureur)}</div>
                         <div class="text-[10px] text-slate-400 truncate">
-                          ${formatDayLabel(run.datum)} • ${run.tijdstip ? run.tijdstip + ' - ' : ''}${run.heat} (P${run.pos})${validCount > 0 ? ` • ${validCount}r` : ''}
+                          ${formatDayLabel(run.datum)} • ${run.tijdstip ? run.tijdstip + ' - ' : ''}${escapeHtml(run.heat)} (P${run.pos})${validCount > 0 ? ` • ${validCount}r` : ''}
                         </div>
                       </div>
                       <div class="flex items-center gap-1.5 shrink-0">
