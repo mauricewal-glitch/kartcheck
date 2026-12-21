@@ -170,6 +170,10 @@
       </button>
 
       <div id="body-karts" class="px-3.5 pb-3.5 pt-2.5 border-t border-slate-800/60 space-y-2.5">
+        <p class="text-[11px] text-slate-400">
+          Gebruik de range of <strong class="text-slate-200">Uitsluiten</strong> om bijvoorbeeld kinderkarts of overige karts uit de ranglijst te filteren.
+        </p>
+
         <div class="flex items-center justify-between gap-2 flex-wrap">
           <div class="flex items-center gap-2">
             <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Range</span>
@@ -313,6 +317,22 @@
         </button>
       </div>
 
+      <!-- Kleurlegenda -->
+      <div class="flex flex-wrap items-center gap-1.5 text-[10px] font-semibold">
+        <span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+          Gewoon (<span id="legendNormalRange">0–35</span>)
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/30">
+          Kinderkarts (rest)
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-500/30">
+          Overig (≥ <span id="legendOtherFrom">100</span>)
+        </span>
+        <span class="px-2 py-0.5 rounded-md bg-amber-500/15 text-amber-300 border border-amber-500/40 line-through">
+          Uitgesloten (kinderkart)
+        </span>
+      </div>
+
       <!-- Selectielijst met alle bekende karts -->
       <div id="excludeKartList" class="overflow-y-auto pr-1 grid grid-cols-4 sm:grid-cols-5 gap-1.5 min-h-[140px]"></div>
 
@@ -381,6 +401,31 @@
               class="w-full bg-track-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-racing-red text-center" />
           </div>
         </div>
+
+        <!-- Kart categorieën (kleurcodes in Uitsluiten-scherm) -->
+        <div class="bg-track-950/70 border border-slate-800 rounded-xl p-3 space-y-2">
+          <div>
+            <div class="text-xs font-bold uppercase tracking-wider text-slate-300">Kart categorieën (kleuren)</div>
+            <div class="text-[11px] text-slate-400">Alles tussen gewone en overige karts wordt gemarkeerd als kinderkart.</div>
+          </div>
+          <div class="grid grid-cols-3 gap-2">
+            <label class="space-y-1">
+              <span class="text-[10px] text-emerald-300 font-semibold block">Gewoon van</span>
+              <input id="catNormalMinInput" type="number" min="0" max="999" value="0"
+                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[10px] text-emerald-300 font-semibold block">Gewoon t/m</span>
+              <input id="catNormalMaxInput" type="number" min="0" max="999" value="35"
+                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+            </label>
+            <label class="space-y-1">
+              <span class="text-[10px] text-sky-300 font-semibold block">Overig vanaf</span>
+              <input id="catOtherMinInput" type="number" min="0" max="999" value="100"
+                class="w-full bg-track-900 border border-slate-700 rounded-lg px-2 py-1.5 text-xs font-mono text-white focus:outline-none focus:border-racing-red text-center" />
+            </label>
+          </div>
+        </div>
       </div>
 
       <div class="flex items-center gap-2 pt-2">
@@ -401,9 +446,11 @@
     const PRESETS_STORAGE_KEY = 'kartcheck_presets_v1';
     const EXCLUDED_STORAGE_KEY = 'kartcheck_excluded_karts_v1';
     const COLLAPSE_STORAGE_KEY = 'kartcheck_collapsed_v1';
+    const CATEGORIES_STORAGE_KEY = 'kartcheck_categories_v1';
 
     const DEFAULT_MAX_PRESETS = [69.00, 68.00, 67.00];
     const DEFAULT_MIN_PRESETS = [65.00, 66.00, 67.00];
+    const DEFAULT_CATEGORIES = { normalMin: 0, normalMax: 35, otherMin: 100 };
 
     function normalizeKartNumber(kartNumStr) {
       const cleaned = String(kartNumStr || '').replace('#', '').trim();
@@ -422,6 +469,30 @@
         return (sortedNumbers[mid - 1] + sortedNumbers[mid]) / 2;
       }
       return sortedNumbers[mid];
+    }
+
+    function getInitialCategories() {
+      try {
+        const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
+        if (!raw) return { ...DEFAULT_CATEGORIES };
+        const parsed = JSON.parse(raw);
+        return {
+          normalMin: Number.isFinite(parsed.normalMin) ? parsed.normalMin : DEFAULT_CATEGORIES.normalMin,
+          normalMax: Number.isFinite(parsed.normalMax) ? parsed.normalMax : DEFAULT_CATEGORIES.normalMax,
+          otherMin: Number.isFinite(parsed.otherMin) ? parsed.otherMin : DEFAULT_CATEGORIES.otherMin
+        };
+      } catch (e) {
+        return { ...DEFAULT_CATEGORIES };
+      }
+    }
+
+    function getKartCategory(numStr) {
+      const num = parseInt(normalizeKartNumber(numStr), 10);
+      if (isNaN(num)) return 'kids';
+      const { normalMin, normalMax, otherMin } = appState.categories;
+      if (num >= otherMin) return 'other';
+      if (num >= normalMin && num <= normalMax) return 'normal';
+      return 'kids';
     }
 
     function getInitialExcludedKarts() {
@@ -545,6 +616,7 @@
       maxMedianSec: 999,
       maxPresets: initialPresets.maxPresets,
       minPresets: initialPresets.minPresets,
+      categories: getInitialCategories(),
       excludedKarts: getInitialExcludedKarts(),
       collapsed: getInitialCollapsedSections(),
       expandedKarts: new Set(),
@@ -753,6 +825,11 @@
       const container = document.getElementById('excludeKartList');
       if (!container) return;
 
+      const legendNormal = document.getElementById('legendNormalRange');
+      const legendOther = document.getElementById('legendOtherFrom');
+      if (legendNormal) legendNormal.textContent = `${appState.categories.normalMin}–${appState.categories.normalMax}`;
+      if (legendOther) legendOther.textContent = String(appState.categories.otherMin);
+
       const knownKarts = getAllKnownKartNumbers();
       if (knownKarts.length === 0) {
         container.innerHTML = `<div class="col-span-full text-xs text-slate-400 text-center py-4">Nog geen kartnummers bekend. Voeg hierboven een nummer toe of laad heat-data.</div>`;
@@ -761,13 +838,22 @@
 
       container.innerHTML = knownKarts.map(num => {
         const excluded = appState.excludedKarts.has(num);
+        const category = excluded ? 'kids' : getKartCategory(num);
+
+        let colorClasses = '';
+        if (category === 'normal') {
+          colorClasses = 'bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-200 border-emerald-500/35';
+        } else if (category === 'other') {
+          colorClasses = 'bg-sky-500/10 hover:bg-sky-500/20 text-sky-200 border-sky-500/35';
+        } else {
+          colorClasses = 'bg-amber-500/15 hover:bg-amber-500/25 text-amber-200 border-amber-500/50';
+        }
+
+        const strikeClass = excluded ? 'line-through opacity-90' : '';
+
         return `
           <button type="button" onclick="toggleExcludeKart('${num}')"
-            class="px-2 py-2 rounded-xl text-xs font-mono font-bold border transition flex items-center justify-center gap-1 ${
-              excluded
-                ? 'bg-racing-red/20 text-racing-red border-racing-red/60 line-through'
-                : 'bg-track-800 hover:bg-track-700 text-slate-200 border-slate-700/80'
-            }">
+            class="px-2 py-2 rounded-xl text-xs font-mono font-bold border transition flex items-center justify-center gap-1 ${colorClasses} ${strikeClass}">
             <span>#${num}</span>
           </button>
         `;
@@ -1714,6 +1800,10 @@
         document.getElementById('presetMin1Input').value = formatPresetShort(appState.minPresets[0]);
         document.getElementById('presetMin2Input').value = formatPresetShort(appState.minPresets[1]);
         document.getElementById('presetMin3Input').value = formatPresetShort(appState.minPresets[2]);
+
+        document.getElementById('catNormalMinInput').value = appState.categories.normalMin;
+        document.getElementById('catNormalMaxInput').value = appState.categories.normalMax;
+        document.getElementById('catOtherMinInput').value = appState.categories.otherMin;
       }
       document.getElementById(id).classList.remove('hidden');
     }
@@ -1757,9 +1847,22 @@
         maxPresets: newMaxPresets,
         minPresets: newMinPresets
       }));
+
+      const normalMin = parseInt(document.getElementById('catNormalMinInput').value, 10);
+      const normalMax = parseInt(document.getElementById('catNormalMaxInput').value, 10);
+      const otherMin = parseInt(document.getElementById('catOtherMinInput').value, 10);
+
+      appState.categories = {
+        normalMin: !isNaN(normalMin) && normalMin >= 0 ? normalMin : DEFAULT_CATEGORIES.normalMin,
+        normalMax: !isNaN(normalMax) && normalMax >= 0 ? normalMax : DEFAULT_CATEGORIES.normalMax,
+        otherMin: !isNaN(otherMin) && otherMin >= 0 ? otherMin : DEFAULT_CATEGORIES.otherMin
+      };
+      localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(appState.categories));
+
       saveFilterState();
 
       renderPresetButtons();
+      renderExcludeKartList();
       closeModal('settingsModal');
       renderLeaderboard();
       showToast('Instellingen opgeslagen');
@@ -1769,11 +1872,13 @@
       appState.maxMedianSec = 999;
       appState.maxPresets = [...DEFAULT_MAX_PRESETS];
       appState.minPresets = [...DEFAULT_MIN_PRESETS];
+      appState.categories = { ...DEFAULT_CATEGORIES };
 
       localStorage.setItem(PRESETS_STORAGE_KEY, JSON.stringify({
         maxPresets: [...DEFAULT_MAX_PRESETS],
         minPresets: [...DEFAULT_MIN_PRESETS]
       }));
+      localStorage.setItem(CATEGORIES_STORAGE_KEY, JSON.stringify(appState.categories));
 
       document.getElementById('maxMedianInput').value = '';
       document.getElementById('presetMax1Input').value = formatPresetShort(DEFAULT_MAX_PRESETS[0]);
@@ -1783,8 +1888,13 @@
       document.getElementById('presetMin2Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[1]);
       document.getElementById('presetMin3Input').value = formatPresetShort(DEFAULT_MIN_PRESETS[2]);
 
+      document.getElementById('catNormalMinInput').value = DEFAULT_CATEGORIES.normalMin;
+      document.getElementById('catNormalMaxInput').value = DEFAULT_CATEGORIES.normalMax;
+      document.getElementById('catOtherMinInput').value = DEFAULT_CATEGORIES.otherMin;
+
       saveFilterState();
       renderPresetButtons();
+      renderExcludeKartList();
       renderLeaderboard();
       showToast('Standaard instellingen hersteld');
     }
