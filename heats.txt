@@ -7029,3 +7029,19 @@ Ga terug
 Download
 POS	#	Coureur	Snelste	1	2	3	4	5	6	7	8	9	10	11	12	13	14	15	16
 1	16	Test Kart 16	1:06,27	1:07,38	1:51,62	1:06,76	4:01,83	1:11,94	1:07,11	1:09,98	1:06,86	1:12,80	1:06,66	5:29,61	1:08,77	1:06,59	1:08,08	1:06,27	1:11,66
+---
+22-12-2026 | 12:15 - Heat 14
+URL: https://reserveren.vanderende.com/heat-results/F6CF6D2548CB4EDABA06D386319D71D9
+Bereikbaar op:
+ 0174 - 445000
+HEAT 14
+dinsdag 22 december 12:15
+Ga terug
+Download
+POS	#	Coureur	Snelste
+1	21	Freeky	46:39,99
+2	32	Kinky Kees	46:39,99
+3	9	Gerrit	46:39,99
+4	25	Svenppie	46:39,99
+5	23	Roze Baret	46:39,99
+6	13	Slome Harry	46:39,99
