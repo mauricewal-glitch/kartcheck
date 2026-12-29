@@ -8063,3 +8063,16 @@ POS	#	Coureur	Snelste	1	2	3	4	5	6	7
 4	24	Iros	1:15,43	1:33,36	4:48,19	1:20,36	1:16,94	1:16,94	1:16,81	1:15,43
 5	26	Deffie	1:26,30	6:04,79	1:29,16	1:28,50	1:30,72	1:26,30		
 6	25	Damlos	11:30,71	11:30,71
+---
+29-12-2026 | 12:15 - Heat 14
+URL: https://reserveren.vanderende.com/heat-results/0AF693CAC3034F4D9B275CD91E75E81D
+Bereikbaar op:
+ 0174 - 445000
+HEAT 14
+dinsdag 29 december 12:15
+Ga terug
+Download
+POS	#	Coureur	Snelste	1	2	3	4	5	6	7
+1	28	Robbie	1:13,65	1:20,55	1:41,05	1:56,37	1:13,65	1:13,98		
+2	15	Roan	1:16,01	1:36,69	1:20,93	1:28,73	1:19,63	1:16,69	1:17,36	1:16,01
+3	2	Mexx	1:51,13	2:20,58	2:08,75	2:02,51	1:51,13
